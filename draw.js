@@ -223,8 +223,8 @@ function drawModels() {
   const nSel = sel.size, fit = fitFor(view === 'table' ? 'radar' : view).z, ms = clamp(Math.sqrt(cam.z / fit), .8, 1.8) * (view === 'gallery' ? .8 : 1);
   const sa = sweepAng(), sweep = LOOK.sweep * vw.radar;
   const vis = M.filter(m => m.a.al > .01);
-  // with the portal overlap on, outlines wait until it is down so they stay on top of it
-  const portalled = portalOn(), later = [];
+  // with an overlap effect on, outlines wait until it is down so they stay on top of it
+  const portalled = overlapOn(), later = [];
   const outline = m => {
     const a = m.a, al = a.al * m.dim;
     ctx.beginPath(); m.pts.forEach((p, j) => j ? ctx.lineTo(p[0], p[1]) : ctx.moveTo(p[0], p[1])); ctx.closePath();
@@ -242,7 +242,7 @@ function drawModels() {
     ctx.fillStyle = rgba(m.rgb, fa * al * (1 + m.hl)); ctx.fill();
     if (portalled) later.push(m); else outline(m);
   });
-  if (portalled) { drawPortal(later.filter(m => m.a.al > .5).map(m => m.pts), vw.radar * introE); later.forEach(outline); }
+  if (portalled) { drawOverlap(later.filter(m => m.a.al > .5), vw.radar * introE); later.forEach(outline); }
   markMs = ms;
   // sparks running along each outline (with WebGL they live on the small fx layer instead, see drawFx)
   if (LOOK.sparks > 0 && !gl) drawSparks(ctx, vis, ms, nSel);

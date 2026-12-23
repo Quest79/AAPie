@@ -51,7 +51,11 @@ The app remembers your ticked models, view and effect settings in the browser. *
 
 ## Overlap
 
-Settings (E) → Overlap picks how the shared area of the radar shapes looks: **Plain**, or **End portal** (layers of drifting specks, where two or more models cover the same spot).
+Settings (E) → Overlap picks how the radar looks where two or more models cover the same spot (2D radar only):
+
+- **Standard**: plain see-through colours (the default)
+- **End portal**: layers of drifting specks
+- **Light burst**, **Stacked boxes**, **Leaf window**, **Rippled**, **Rippled panes**: kinds of glass. The more models overlap, the finer the pattern and the deeper the colour.
 
 ## Fonts
 
@@ -85,5 +89,5 @@ Settings (E) lists every font on this computer and Google Fonts' Display categor
 - `server.js`, `update.js`: local server and the Update data button
 - `style.css`: panel and button styles
 - `data.js`: all the content (the file to edit)
-- `state.js`, `gl.js`, `gl3d.js`, `draw.js`, `ui.js`, `app.js`: state/validation, WebGL2 shaders, 3D renderer, 2D drawing, UI/controls, and render loop
+- `state.js`, `gl.js`, `overlap.js`, `gl3d.js`, `draw.js`, `ui.js`, `app.js`: state/validation, WebGL2 shaders, overlap effects, 3D renderer, 2D drawing, UI/controls, and render loop
 - `update-models.js`, `update-fonts.js`: fetch scores and build the font lists

@@ -17,7 +17,7 @@ const PORT = Number((process.argv.find(a => a.startsWith('--port=')) || '').spli
 const URL_ = `http://127.0.0.1:${PORT}/`;
 const HOSTS = [`127.0.0.1:${PORT}`, `localhost:${PORT}`];
 const TYPES = { '.html': 'text/html', '.css': 'text/css', '.js': 'text/javascript' };
-const FILES = new Set(['index.html', 'style.css', 'data.js', 'fonts.js', 'gfonts.js', 'state.js', 'gl.js', 'gl3d.js', 'draw.js', 'ui.js', 'app.js', 'update.js']);
+const FILES = new Set(['index.html', 'style.css', 'data.js', 'fonts.js', 'gfonts.js', 'state.js', 'gl.js', 'overlap.js', 'gl3d.js', 'draw.js', 'ui.js', 'app.js', 'update.js']);
 
 let busy = false;
 

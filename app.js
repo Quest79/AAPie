@@ -1,6 +1,6 @@
 /* =====================================================================
    AI Model Strengths — startup, dirty-flag render loop, 3D dispatch & idle wake
-   Load order in index.html: data.js -> state.js -> gl.js -> gl3d.js -> draw.js -> ui.js -> app.js
+   Load order in index.html: data.js -> state.js -> gl.js -> overlap.js -> gl3d.js -> draw.js -> ui.js -> app.js
    ===================================================================== */
 'use strict';
 
@@ -31,7 +31,7 @@ function tickFrame(dt) {
     if (GL3D.updateCam(dt, drag)) moving = true;
     if (view === 'radar' && GL3D.stepLayerHeights(dt)) moving = true;
   }
-  if (portalOn() && performance.now() - lastPortal > 32) { chartDirty = true; lastPortal = performance.now(); } // drifts slowly: 30 redraws a second are enough
+  if (overlapOn() && performance.now() - lastPortal > 32) { chartDirty = true; lastPortal = performance.now(); } // drifts slowly: 30 redraws a second are enough
   const fxOn = !in3d && !!gl && hasFxAnim();
   const needChart = chartDirty || moving || (!gl && hasFxAnim());
   const needUI = uiDirty || needChart || uiAnimating;
@@ -92,7 +92,7 @@ function loop(now) {
   lastFrame = now;
   const st = tickFrame(dt);
   rafId = 0;
-  if (st.moving || uiAnimating || hasFxAnim() || hasBgAnim() || portalOn() || drag) {
+  if (st.moving || uiAnimating || hasFxAnim() || hasBgAnim() || overlapOn() || drag) {
     rafId = requestAnimationFrame(loop);
   }
 }

@@ -161,6 +161,9 @@ body.noside #costbar{left:14px}
 .fsrc{display:flex;gap:3px;background:rgba(255,255,255,.05);border-radius:8px;padding:2px}
 .fsrc button{flex:1;border:0;border-radius:6px;background:transparent;font-size:calc(12px * var(--fs));color:var(--muted);padding:3px;white-space:nowrap}
 .fsrc button[aria-pressed=true]{background:rgba(255,255,255,.16);color:var(--ink)}
+.ovs{display:grid;grid-template-columns:repeat(3,1fr);margin-bottom:10px}
+.ovs button{white-space:normal;line-height:1.25;min-height:26px}
+.ovs button:first-child{grid-column:1/-1}
 .flist{height:200px;overflow-y:auto;margin:5px 0 10px;border:1px solid var(--line2);border-radius:8px;padding:3px;scrollbar-width:thin;scrollbar-color:#3a3b44 transparent}
 .flist button{display:block;width:100%;border:0;border-radius:6px;background:transparent;text-align:left;font-size:calc(16px * var(--fs));line-height:1.5;padding:2px 8px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;content-visibility:auto;contain-intrinsic-height:auto calc(24px * var(--fs) + 4px)}
 .flist button:hover{background:rgba(255,255,255,.07)}
