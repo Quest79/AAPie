@@ -2,6 +2,12 @@
 
 A moving, zoomable, rotatable 2D/3D radar and cost chart of 37 AI models on 13 independent tests, with glow, colour fringing (chromatic aberration) and other shader effects. Runs in any modern browser; nothing to install.
 
+![Radar view comparing three models across 13 tests](images/radar.jpg)
+
+| 3D | Cost | Shapes |
+|---|---|---|
+| ![Models stacked as 3D layers](images/3d.jpg) | ![Average score against cost per task](images/cost.jpg) | ![One shape for each model](images/shapes.jpg) |
+
 ## Open it
 
 **In your browser, nothing to download: <https://quest79.github.io/AAPie/>** (the Update data button is only in the downloaded copy).
