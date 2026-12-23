@@ -1,0 +1,369 @@
+/* =====================================================================
+   AI MODEL STRENGTHS — CHART DATA
+   ---------------------------------------------------------------------
+   This is the only file you need to edit to change what the chart shows.
+   Save it, then press F5 in the browser window to see the change.
+   Auto-updated by update-models.js from Artificial Analysis & Vals AI.
+
+   HOW SCORES ARE WRITTEN
+   Every score list has 13 numbers, one per test, in the order of `tests`
+   below (0 = Tough exam questions ... 12 = 3D scene building).
+   Write  _  for "no published score". Percent tests are written without
+   the % sign (67.9 means 67.9%). Ratings are written without commas.
+   ===================================================================== */
+
+const _ = null; // "no published score"
+
+window.CHART_DATA = {
+  title: 'Where each AI model is strongest',
+  subtitle: '37 models on 13 independent tests from Artificial Analysis and Vals AI, December 2026. Each model at its highest setting.',
+  updatedAt: '2026-12-23T17:00:01.914Z',
+
+  tests: [
+    /* 0 */ { name: 'Tough exam questions', bench: 'HLE-Diamond', format: 'pct', scale: 'ratio' },
+    /* 1 */ { name: 'Physics research', bench: 'CritPt v2', format: 'pct', scale: 'ratio' },
+    /* 2 */ { name: 'Science lab tasks', bench: 'Terminal-Bench-Science', format: 'pct', scale: 'ratio' },
+    /* 3 */ { name: 'Command-line tasks', bench: 'Terminal-Bench 4.1', format: 'pct', scale: 'ratio',
+               about: 'Uses Terminal-Bench 4.1 where published, falling back to 4.0 for older models without a 4.1 score.' },
+    /* 4 */ { name: 'Hardest coding', bench: 'FrontierCode 2.0', format: 'pct', scale: 'ratio' },
+    /* 5 */ { name: 'Automating app tasks', bench: 'AutomationBench', format: 'pct', scale: 'ratio' },
+    /* 6 */ { name: 'Office work', bench: 'AA-Briefcase', format: 'int', scale: 'elo',
+               about: 'A head-to-head rating: the gap between two ratings says how often one model is picked over the other.' },
+    /* 7 */ { name: 'Long PDF documents', bench: 'GDP.pdf', format: 'pct', scale: 'ratio' },
+    /* 8 */ { name: 'Finance', bench: 'Vals Finance Index', format: 'pct', scale: 'ratio' },
+    /* 9 */ { name: 'Tax work', bench: 'Vals Tax Agent Bench', format: 'pct', scale: 'ratio' },
+    /*10 */ { name: 'Legal', bench: 'Vals Legal Index', format: 'pct', scale: 'ratio' },
+    /*11 */ { name: 'Facts, no guessing', bench: 'AA-Omniscience', format: 'netpct', scale: 'ratio',
+               about: 'AA-Omniscience v1.1 Net Score (higher is better) measures knowledge reliability and hallucination. It rewards correct answers, penalizes hallucinations, and has no penalty for refusing to answer. Scores range from -100 to 100, where 0 means as many correct as incorrect answers, and negative scores mean more incorrect than correct.' },
+    /*12 */ { name: '3D scene building', bench: 'AA-3D v2', format: 'int', scale: 'ratio',
+               about: 'Artificial Analysis AA-3D v2: Interactive 3D Experience Benchmark (Elo).' },
+  ],
+
+  groups: [
+    { name: 'Science and reasoning', tests: [0, 1, 2] },
+    { name: 'Coding', tests: [3, 4] },
+    { name: '3D', tests: [12] },
+    { name: 'Office and business work', tests: [5, 6, 7] },
+    { name: 'Professional fields', tests: [8, 9, 10] },
+    { name: 'Knowledge', tests: [11] },
+  ],
+
+  makers: [
+    { name: 'Anthropic', models: ['claudesonnet56', 'claudeopus56', 'opus', 'sonnet', 'haiku', 'fable', 'opus5'] },
+    { name: 'OpenAI', models: ['astra63', 'astra', 'sol', 'terra', 'luna', 'sol6', 'sol56'] },
+    { name: 'Google', models: ['geminihelium', 'neon', 'argon', 'carbon', 'hydrogen'] },
+    { name: 'Meta', models: ['museember11', 'wf', 'wonder', 'ember'] },
+    { name: 'Moonshot (Kimi) and Alibaba', models: ['kimik32flash', 'kimi', 'qwen', 'qwenflash', 'qwen35'] },
+    { name: 'Z.ai, SpaceXAI and DeepSeek', models: ['glm54', 'deepseekv41flash', 'glm', 'grok', 'deepseek'] },
+    { name: 'Other labs', models: ['step5', 'mistral50flash', 'subqsavant15', 'minimaxm4'] },
+  ],
+
+  presets: [
+    { name: 'Claude', models: ['claudesonnet56', 'claudeopus56', 'opus', 'sonnet', 'haiku', 'fable'] },
+    { name: 'OpenAI', models: ['astra63', 'sol', 'terra', 'luna'] },
+    { name: 'Gemini 4', models: ['geminihelium', 'neon', 'argon', 'carbon', 'hydrogen'] },
+    { name: 'Test leaders', models: 'LEADERS' },
+    { name: 'Show all', models: 'ALL' },
+    { name: 'Older models', models: ['opus', 'opus5', 'astra63', 'astra', 'sol', 'sol6', 'sol56'] },
+    { name: 'Clear', models: [] },
+  ],
+
+  startWith: ['opus', 'astra63', 'neon'],
+
+  models: [
+    { key: 'opus', name: 'Claude Opus 5.5', aaSlug: 'claude-opus-5-5', color: '#d37b0d', shape: 'circle', level: 'Max', cost: 12.22, minutes: 28.2,
+      scores: [67.9, 68, 59, 59.1, 46.9, 64.7, 1789, 39.4, 65.3, 44.5, 75.4, 48, 1115],
+      levels: {
+        Low:    [41.7, 36, 24.3, 31.3, 15.8, 46.9, 1276, 32.8, _, _, _, 39, _],
+        Medium: [51.4, 54, 43.3, 53, 33.1, 52.9, 1612, 39.8, _, _, _, 40, _],
+        High:   [55.6, 59.5, 49, 56.1, 35.9, 54.7, 1675, 38, _, _, _, 42, _],
+        Xhigh:  [64, 67.5, 61.9, 59.6, 44.2, 60.4, 1753, 41.8, _, _, _, 43, _] } },
+
+    { key: 'opus5', name: 'Claude Opus 5', note: 'older', color: '#e3a868', shape: 'circle', level: 'Max', cost: 11.82, minutes: 24.2,
+      scores: [44.8, 50, 28.6, 49, 31.2, 56.6, 1653, 21.6, _, 47.1, _, 38, _],
+      levels: {
+        Low:    [_, _, _, 26.3, _, 51.8, 1207, 17.2, _, _, _, _, _],
+        Medium: [_, _, _, 34.3, _, 54.3, 1430, 20, _, _, _, _, _],
+        High:   [_, _, _, 46, _, 53.6, 1557, 19.6, _, _, _, _, _],
+        Xhigh:  [_, _, _, 46.5, _, 53.2, 1629, 21, _, _, _, _, _] } },
+
+    { key: 'sonnet', name: 'Claude Sonnet 5.5', aaSlug: 'claude-sonnet-5-5', color: '#cc2538', shape: 'ring', level: 'Max', cost: 12.25, minutes: 37.8,
+      scores: [53.3, 59, 53.3, 65.2, 41.9, 69.3, 1804, 44, 64.5, 42, 70.9, 30, 1110],
+      levels: {
+        Low:    [20.6, 26, 10.5, 20.2, 7.1, 39.6, 1268, 25.2, _, _, _, 20, _],
+        Medium: [23.8, 33.5, 16.2, 30.3, 11, 45, 1433, 27.6, _, _, _, 19, _],
+        High:   [33.8, 51.5, 34.3, 43.9, 25.5, 49.6, 1628, 34.8, _, _, _, 19, _],
+        Xhigh:  [44.1, 57.5, 52.4, 56.6, 35.6, 57.2, 1730, 41.6, _, _, _, 21, _] } },
+
+    { key: 'haiku', name: 'Claude Haiku 5.5', aaSlug: 'claude-haiku-5-5', color: '#9c8d34', shape: 'ringsq', level: 'Max', cost: 2.28, minutes: 18.2,
+      scores: [29.6, 43.5, 20, 33.3, 34.9, 45.9, 1567, 35.8, 57.5, 31.9, 72.7, 12, 891],
+      levels: {
+        Low:    [14.1, 21.5, 1.9, 12.6, 8, 26, 1108, 18, _, _, _, 2, _],
+        Medium: [16.8, 30.5, 7.1, 15.2, 16.1, 28.2, 1361, 22.8, _, _, _, 4, _],
+        High:   [23.7, 45, 10, 22.7, 23.2, 33.7, 1434, 29.6, _, _, _, 5, _],
+        Xhigh:  [28.8, 47.5, 18.1, 28.8, 29.9, 42, 1516, 33.6, _, _, _, 8, _] } },
+
+    { key: 'fable', name: 'Claude Fable 5.2', aaSlug: 'claude-fable-5-2', color: '#d12c80', shape: 'pent', level: 'Max', cost: 32.63, minutes: 51,
+      scores: [80.2, 76.5, 73.3, 61.6, 48.8, 81.3, 1778, 43.6, 63.6, 32.1, 72.2, 67, 1208],
+      levels: {
+        Low:    [60.8, 60, 53.8, 54.5, 38.4, 64.3, 1556, 39.8, _, _, _, 63, _],
+        Medium: [66.3, 61.5, 60.5, 54.5, 41.3, 63.4, 1615, 40.4, _, _, _, 64, _],
+        High:   [73.8, 73, 70, 60.1, 49.1, 68.6, 1672, 41.6, 63.6, 32.1, 69.2, 64, _],
+        Xhigh:  [75.8, 73.5, 67.6, 61.6, 47.6, 71.1, 1731, 42.8, _, _, _, 65, _] } },
+
+    { key: 'astra63', name: 'GPT-6.3 Astra', aaSlug: 'gpt-6-3-astra', color: '#0289ea', shape: 'rect', level: 'Max', cost: 8.06, minutes: 16.6,
+      scores: [73.9, 72, 82.9, 66.2, 48.4, 82.4, 1748, 47.6, 62.3, 31, 75.5, 43, 1360],
+      levels: {
+        Low:    [45.9, 58, 41.9, 48.5, 23.3, 61, 1167, 42.2, _, _, _, 38, _],
+        Medium: [56.2, 66.5, 73.3, 60.6, 44.8, 71.3, 1486, 45.2, _, _, _, 41, _],
+        High:   [66, 70.5, 78.1, 64.1, 45, 77.7, 1645, 45.8, _, _, _, 43, _],
+        Xhigh:  [69.1, 71, 79, 66.7, 44.6, 80, 1687, 47, _, _, _, 45, _] } },
+
+    { key: 'astra', name: 'GPT-6.2 Astra', note: 'older', color: '#7fbef0', shape: 'rect', level: 'Max', cost: 4, minutes: 14.2,
+      scores: [72.2, 71.5, 78.1, 64.1, 45.4, 77.2, 1644, 29.8, 57.3, 21.8, 69.7, 50, 1318],
+      levels: {
+        Low:    [47.7, 61, 51, _, 32.7, 68.6, 1039, 28, _, _, _, 39, _],
+        Medium: [56, 67.5, 74.8, _, 46.6, 72.8, 1407, 28.4, _, _, _, 45, _],
+        High:   [65.9, 71.5, 75.2, _, 47.1, 76, 1570, 28.6, _, _, _, 47, _],
+        Xhigh:  [67.3, 70.5, 78.6, _, 49, 76.1, 1593, 28, _, _, _, 48, _] } },
+
+    { key: 'sol', name: 'GPT-6.2 Sol', aaSlug: 'gpt-6-2-sol', color: '#734ad3', shape: 'ringtri', level: 'Max', cost: 1.14, minutes: 11.5,
+      scores: [64, 62.5, 67.6, 60.1, 44.4, 68.9, 1607, 44.8, 56.7, 24.8, 69.1, 40, 1281],
+      levels: {
+        Low:    [34.5, 58, 37.1, 37.9, 31.4, 52.8, 1229, 40, _, _, _, 25, _],
+        Medium: [50.7, 64, 60.5, 53.5, 41.4, 64.7, 1491, 41.2, _, _, _, 34, _],
+        High:   [58.3, 61.5, 67.6, 58.1, 40.2, 67.4, 1539, 42.8, _, _, _, 38, _],
+        Xhigh:  [61.8, 62.5, 66.7, 55.1, 42.8, 68.6, 1571, 45.2, _, _, _, 39, _] } },
+
+    { key: 'sol6', name: 'GPT-6 Sol', aaSlug: 'gpt-6-sol-daybreak-blue', note: 'older', color: '#9a7fe0', shape: 'ringtri', level: 'Max', cost: 2.47, minutes: 7,
+      scores: [45.2, 66.5, 30, 43.9, 35.6, 61.6, 1472, 25.2, _, 15, _, 21, 1131],
+      levels: {
+        Off:    [9.5, _, 5.7, 13.1, _, 34.2, 1106, 17, _, _, _, _, _],
+        Low:    [_, _, 3.3, 9.1, _, 53.9, 885, 24.2, _, _, _, _, _],
+        Medium: [_, _, 8.6, 18.7, _, 58, 1148, 23.8, _, _, _, _, _],
+        High:   [_, _, 17.1, 26.3, _, 60.1, 1264, 24.4, _, _, _, _, _],
+        Xhigh:  [_, _, 17.6, 30.3, _, 61.7, 1357, 24.6, _, _, _, _, _] } },
+
+    { key: 'sol56', name: 'GPT-5.6 Sol', note: 'older', color: '#bcaee6', shape: 'ringtri', level: 'Max', cost: _, minutes: _, costNote: 'No cost or time (not on the full Artificial Analysis test set)',
+      scores: [_, 60, 22.4, 39.9, _, 60.1, 1478, 27.2, _, 31.1, _, _, _],
+      levels: {
+        Off:    [_, _, _, _, _, 22.7, 1006, 15.2, _, _, _, _, _],
+        Low:    [_, _, _, 1, _, 41, 1045, 21, _, _, _, _, _],
+        Medium: [_, _, _, 14.6, _, 51.3, 1240, 26.2, _, _, _, _, _],
+        High:   [_, _, _, 20.7, _, 55.3, 1368, 27.8, _, _, _, _, _],
+        Xhigh:  [_, _, _, 24.7, _, 55.3, 1436, 27.6, _, _, _, _, _] } },
+
+    { key: 'terra', name: 'GPT-6.1 Terra', aaSlug: 'gpt-6-1-terra', color: '#1ea2cb', shape: 'ringhex', level: 'Max', cost: 1.08, minutes: 17.5,
+      scores: [47.3, 68, 57.6, 56.6, 42.1, 64, 1396, 42.6, 53.3, 17.1, 60.4, 30, _],
+      levels: {
+        Off:    [14.5, 33.5, 24.3, 26.3, 33.4, 51, 1223, 37.8, _, _, _, -5, _],
+        Low:    [24.9, 50.5, 7.6, 15.2, 24.5, 52.9, 1031, 37, _, _, _, 23, _],
+        Medium: [31.3, 56.5, 24.8, 31.8, 34.5, 56.8, 1193, 41.8, _, _, _, 27, _],
+        High:   [35.4, 61.5, 33.3, 42.9, 37.5, 60.3, 1265, 42, _, _, _, 28, _],
+        Xhigh:  [42.3, 60.5, 41.9, 46.5, 36.9, 62.5, 1329, 41, _, _, _, 29, _] } },
+
+    { key: 'luna', name: 'GPT-6 Luna', aaSlug: 'gpt-6-luna', color: '#b051c5', shape: 'ringpent', level: 'Max', cost: 0.27, minutes: 10.6,
+      scores: [22.2, 42.5, 8.6, 12.6, 25.2, 45.9, 1334, 39.4, 53.1, 20, 64.7, -8, 1000],
+      levels: {
+        Off:    [6.3, 5, 1, 1.5, 1.6, 8.6, 907, 7.4, _, _, _, -26, _],
+        Low:    [10.2, 9.5, 1, 0, 2.2, 14, 744, 11.2, _, _, _, -18, _],
+        Medium: [15.1, 27.5, 1.4, 2.5, 12.8, 35.4, 1096, 26.6, _, _, _, -14, _],
+        High:   [15.6, 31, 2.9, 5.1, 18.6, 38.6, 1182, 29.8, _, _, _, -13, _],
+        Xhigh:  [18.9, 37, 5.2, 8.1, 18.4, 41.6, 1233, 35.2, _, _, _, -13, _] } },
+
+    { key: 'neon', name: 'Gemini 4 Neon', aaSlug: 'gemini-4-neon', color: '#09af51', shape: 'tri', level: 'Xhigh', cost: 7.52, minutes: 19.9,
+      scores: [71.3, 60.5, 70, 65.2, 44.4, 89.3, 1691, 41, 68.3, 54.9, 80.8, 55, 1219],
+      levels: {
+        Low:    [54.2, 62, 27.1, 32.8, 26.9, 70.4, 1291, 43.6, _, _, _, 49, _],
+        Medium: [63.6, 61.5, 54.8, 55.1, 36.9, 78.4, 1514, 43.2, _, _, _, 51, _],
+        High:   [68.4, 59, 65.7, 63.6, 43.3, 87.3, 1624, 42, _, _, _, 54, _] } },
+
+    { key: 'argon', name: 'Gemini 4 Argon', aaSlug: 'gemini-4-argon', color: '#017c5d', shape: 'tridown', level: 'High', cost: 9.95, minutes: 27.8,
+      scores: [56.7, 52.5, 52.9, 58.1, 25.7, 76.6, 1480, 21.8, 66, 49.2, 79.7, 46, 1147],
+      levels: {
+        Medium: [42.5, 53.5, 48.6, 56.1, 25, 70.5, 1463, 25.6, _, _, _, 41, _] } },
+
+    { key: 'carbon', name: 'Gemini 4 Carbon', aaSlug: 'gemini-4-carbon', note: 'limited access', color: '#68a911', shape: 'plus', level: 'High', cost: 8.8, minutes: 24,
+      scores: [69.1, 69, 64.8, 66.2, 40.6, 77.5, 1611, 41.2, 67.1, 51.8, 80, 54, 1174],
+      levels: {
+        Low:    [61.9, 65, 61.9, 62.1, 29.6, 75.6, 1567, 43.4, _, _, _, 39, _],
+        Medium: [67.4, 69, 62.4, 61.6, 39.5, 76.7, 1602, 38, _, _, _, 47, _] } },
+
+    { key: 'hydrogen', name: 'Gemini 4 Hydrogen', aaSlug: 'gemini-4-hydrogen', color: '#0a8e7a', shape: 'hex', level: 'Xhigh', cost: 3.61, minutes: 12.8,
+      scores: [58.8, 66, 49.5, 55.1, 39, 85.4, 1560, 38, 66.1, 52.3, 76.4, 46, 1119],
+      levels: {
+        Low:    [32.2, 48, 2.4, 6.6, 9.3, 52.6, 946, 32, _, _, _, 36, _],
+        Medium: [47.7, 61, 15.2, 28.3, 31.5, 68.7, 1296, 41.8, _, _, _, 42, _],
+        High:   [54.9, 61.5, 41.4, 56.1, 36.3, 78.6, 1494, 41.8, _, _, _, 44, _] } },
+
+    { key: 'wf', name: 'Muse Wonder Full', aaSlug: 'muse-wonder-full', color: '#b19005', shape: 'dia', level: 'Max', cost: _, minutes: _, costNote: 'No price (Muse Code only)',
+      scores: [48.5, 56.5, 37.1, 55.6, 37.8, 66.8, 1729, 50, 64.6, 43, 77.9, 31, _] },
+
+    { key: 'wonder', name: 'Muse Wonder', aaSlug: 'muse-wonder', color: '#9f5021', shape: 'ringtridown', level: 'Max', cost: 7.83, minutes: 16.9,
+      scores: [39, 50.5, 25.7, 53.5, 27.9, 56, 1659, 46.2, 61.2, 36.3, 77.4, 25, _],
+      levels: {
+        High:   [34.5, 51, 21.9, 38.4, 26.6, 55.3, 1604, 44.2, _, _, _, 25, _] } },
+
+    { key: 'ember', name: 'Muse Ember', color: '#999a2a', shape: 'ringstar', level: 'Max', cost: 0.14, minutes: 3.2,
+      scores: [25.1, 39, 20, 40.9, 27.2, 68.1, 1520, 22.8, 60.9, 38.2, 75.7, 7, _],
+      levels: {
+        Xhigh:  [23.6, 38.5, 17.6, 35.4, 22, 66.7, 1525, 22.4, _, _, _, 8, _] } },
+
+    { key: 'kimi', name: 'Kimi K3.1 Pro', aaSlug: 'kimi-k3-1-pro', color: '#257a1e', shape: 'dash', level: '', cost: 4.59, minutes: 40.8,
+      scores: [37.3, 39, 34.3, 68.2, 25.5, 73.2, 1662, 50.6, 56, 24.9, 69.3, 30, 1114] },
+
+    { key: 'qwen', name: 'Qwen4 Max', aaSlug: 'qwen4-max', color: '#9d6fe3', shape: 'target', level: '', cost: 3.72, minutes: 23.6,
+      scores: [44.9, 43, 23.3, 47.5, 26.5, 73.6, 1676, 35, 62, 40.4, 70.7, 28, _] },
+
+    { key: 'qwenflash', name: 'Qwen3.8 Flash Next', aaSlug: 'qwen3-8-flash-next', color: '#c4a7f5', shape: 'target', level: '', cost: 0.57, minutes: 25.4,
+      scores: [16.3, 24.5, 7.1, 24.2, 27.1, 54.8, 1560, 15.6, _, _, _, -12, _] },
+
+    { key: 'qwen35', name: 'Qwen4 35B A3B', aaSlug: 'qwen4-35b-a3b', color: '#6b3fb8', shape: 'target', level: 'Xhigh', cost: 0.71, minutes: 46,
+      scores: [11.1, 13.5, 5.2, 21.2, 16.1, 49.1, 1489, 31.4, _, _, _, 2, _],
+      levels: {
+        Off:    [5.9, 4.5, 0, 0.5, 7.4, 20.9, 1348, 13.2, _, _, _, -25, _],
+        Low:    [10.2, 13.5, 1.9, 11.6, 16.9, _, 1459, _, _, _, _, 2, _],
+        High:   [9.9, 12.5, 2.4, 11.1, 15.9, _, 1487, _, _, _, _, 3, _] } },
+
+    { key: 'glm', name: 'GLM-5.3', color: '#c52091', shape: 'star', level: 'Max', cost: 5.01, minutes: 27.1,
+      scores: [17.9, 33.5, 9.5, 41.9, 21.6, 62.2, 1501, 11.2, 61.4, 43.3, 74.6, 6, 794],
+      levels: {
+        Low:    [17.5, 21.5, 3.8, _, 12.7, 52, 1187, 8.8, _, _, _, -11, _] } },
+
+    { key: 'grok', name: 'Grok 4.7', aaSlug: 'grok-4-7', color: '#cf7a5c', shape: 'x', level: 'Xhigh', cost: 14.89, minutes: 29.8,
+      scores: [23.2, 33.5, 11.4, 24.2, 28.9, 68.7, 1629, 45.2, 58.8, 35.8, 75, 31, 905],
+      levels: {
+        Low:    [18.5, 43.5, 4.8, 16.2, 21.8, 50.2, 1489, 42.2, _, _, _, 27, _],
+        High:   [23.6, 37, 9.5, 24.7, 27.5, 65.1, 1624, 45.2, _, _, _, 30, _] } },
+
+    { key: 'deepseek', name: 'DeepSeek V4.1 Flash 1017', color: '#1ba09c', shape: 'ringdia', level: 'Max', cost: 0.6, minutes: 13.8,
+      scores: [25.3, 25, 12.9, 33.8, 28.5, 66.6, 1570, 17.2, 60.9, 44.4, 71.9, 1, _],
+      levels: {
+        Off:    [7.1, 1, 2.4, 9.1, 6.1, 48.8, 1430, 4.4, _, _, _, 2, _],
+        High:   [20.8, 27.5, 10.5, 28.8, 16.8, 68.5, 1416, 14.2, _, _, _, 2, _] } },
+
+    { key: 'claudeopus56', name: 'Claude Opus 5.6', aaSlug: 'claude-opus-5-6', color: '#eab308', shape: 'ring', level: 'Max', cost: 11.56, minutes: 26,
+      scores: [75.9, 70.5, 77.6, 73.2, 50.9, 91.8, 1757, 42, 64.1, 38.3, 75, 69, _],
+      levels: {
+        Low:    [68.6, 72.5, 65.7, 64.6, 54.3, 79.4, 1615, 42, _, _, _, 65, _],
+        Medium: [70.9, 72, 62.4, 66.2, 52.9, 82.1, 1646, 41, _, _, _, 65, _],
+        High:   [73.4, 70.5, 71.9, 67.7, 53.2, 83.7, 1677, 42.2, _, _, _, 66, _],
+        Xhigh:  [74.8, 73.5, 72.9, 68.7, 53.2, 85.7, 1700, 41.8, _, _, _, 67, _] } },
+
+    { key: 'claudesonnet56', name: 'Claude Sonnet 5.6', aaSlug: 'claude-sonnet-5-6', color: '#d946ef', shape: 'ringsq', level: 'Max', cost: 7.89, minutes: 21.7,
+      scores: [65.7, 66, 70.5, 62.6, 48.9, 83.4, 1731, 39.2, 61.1, 31, 72.7, 62, _],
+      levels: {
+        Low:    [51, 57.5, 38.1, 46, 44.6, 73.6, 1427, 39.6, _, _, _, 56, _],
+        Medium: [53.8, 60, 43.3, 52, 48.2, 74.1, 1496, 40.2, _, _, _, 57, _],
+        High:   [60.5, 62.5, 55.2, 57.1, 52.4, 79, 1604, 38.8, _, _, _, 59, _],
+        Xhigh:  [63.9, 63.5, 65.2, 61.6, 51.1, 80, 1665, 40.2, _, _, _, 60, _] } },
+
+    { key: 'geminihelium', name: 'Gemini Helium', aaSlug: 'gemini-helium', color: '#3b82f6', shape: 'tri', level: 'Xhigh', cost: 3.8, minutes: 11.8,
+      scores: [64.7, 63, 59, 61.6, 40.2, 85.2, 1751, 37.4, 63.6, 44.5, 79.9, 48, _],
+      levels: {
+        Minimal: [27.1, 47.5, 1.9, 7.1, 6.1, 57.6, 1133, 32.6, _, _, _, 18, _],
+        Low:    [33.7, 56, 2.4, 9.6, 9.6, 60.7, 1198, 38, _, _, _, 37, _],
+        Medium: [45, 62.5, 31.4, 39.4, 23.8, 69.8, 1518, 42, _, _, _, 44, _],
+        High:   [57.1, 63.5, 50, 58.1, 37.1, 80.5, 1653, 36.4, _, _, _, 47, _] } },
+
+    { key: 'minimaxm4', name: 'MiniMax-M4', aaSlug: 'minimax-m4', color: '#f43f5e', shape: 'tridown', level: 'Max', cost: 1.91, minutes: 31.8,
+      scores: [43.7, 49, 43.3, 56.1, 32.9, 71.4, 1623, 35.6, 63.7, 44.5, 74.1, 16, _],
+      levels: {
+        Low:    [29.2, 41.5, 46.7, 49.5, 22.4, 72.2, 1499, 33.4, _, _, _, -1, _],
+        Medium: [31.2, 42.5, 41.4, 48.5, 28.1, 74.9, 1544, _, _, _, _, 4, _],
+        High:   [29.4, 38.5, 41, 41.9, 28.1, 75.2, 1575, _, _, _, _, 4, _],
+        Xhigh:  [32.5, 42.5, 41, 44.9, 30.1, 74.4, 1586, _, _, _, _, 4, _] } },
+
+    { key: 'deepseekv41flash', name: 'DeepSeek V4.1 Flash 1214', aaSlug: 'deepseek-v4-1-flash', color: '#ec4899', shape: 'dia', level: 'Max', cost: 0.97, minutes: 18.1,
+      scores: [33.1, 42, 30.5, 53, 28.4, 75.8, 1632, 38.8, 61.2, 41.8, 72.2, -1, _],
+      levels: {
+        High:   [28.6, 42.5, 23.3, 52.5, 26.9, 74.4, 1621, 35, _, _, _, 1, _] } },
+
+    { key: 'subqsavant15', name: 'SubQ Savant 1.5', aaSlug: 'subq-savant-1-5', color: '#84cc16', shape: 'hex', level: '', cost: 0.89, minutes: 27.1,
+      scores: [30.6, _, 32.9, 46, 31.9, 76.1, 1605, 37.2, _, _, _, 1, _] },
+
+    { key: 'glm54', name: 'GLM-5.4', aaSlug: 'glm-5-4', color: '#6366f1', shape: 'pent', level: 'Max', cost: 6.62, minutes: 14.2,
+      scores: [36.9, 52, 24.8, 46.5, 28.2, 57.6, 1652, 42.8, 60.5, 42.2, 74.7, 17, 1046],
+      levels: {
+        Low:    [14.3, 49, 15.7, 33.8, 16.2, 48.3, 1479, 30.8, _, _, _, -5, _],
+        High:   [25, 45.5, 19.5, 37.4, 24.3, 53.9, 1620, _, _, _, _, 1, _] } },
+
+    { key: 'museember11', name: 'Muse Ember 1.1', aaSlug: 'muse-ember-1-1', color: '#f97316', shape: 'plus', level: 'Max', cost: 0.09, minutes: 6.3,
+      scores: [29, 46.5, 27.1, 54, 29.7, 61.4, 1568, 43, 60.6, 34.1, 76.9, 7, 1101],
+      levels: {
+        High:   [27.6, _, 24.3, 41.9, 25.9, 57.6, 1431, 43.8, _, _, _, 8, _],
+        Xhigh:  [30, _, 28.6, 44.9, 27, 58.7, 1464, 44.8, _, _, _, 9, _] } },
+
+    { key: 'mistral50flash', name: 'Mistral 5 Flash', aaSlug: 'mistral-5-0-flash', color: '#10b981', shape: 'star', level: 'Max', cost: 0.99, minutes: 15.7,
+      scores: [32.7, 53.5, 22.9, 44.4, 24.9, 79.3, 1673, 47.8, 59.2, 39.4, 73.8, 8, _] },
+
+    { key: 'step5', name: 'Step 5', aaSlug: 'step-5', color: '#18a8f0', shape: 'x', level: '', cost: 1.93, minutes: 6.3,
+      scores: [43.5, 47, 22.9, 44.4, 25.1, 63.3, 1473, 33.2, 55.4, 27.3, 72.8, 32, _] },
+
+    { key: 'kimik32flash', name: 'Kimi K3.2 Flash', aaSlug: 'kimi-k3-2-flash', color: '#22c55e', shape: 'ringdia', level: '', cost: 1.54, minutes: _,
+      scores: [39.3, 35.5, 33.3, 57.1, 30.3, 75.7, 1747, 49, _, _, _, 16, _] },
+
+  ],
+
+  levelNames: { Off: 'Reasoning off', Xhigh: 'Extra high (Xhigh)' },
+
+  sources: [
+    ['Artificial Analysis evaluations', 'https://artificialanalysis.ai/evaluations'],
+    ['Artificial Analysis leaderboard', 'https://artificialanalysis.ai/leaderboards/models'],
+    ['Artificial Analysis AA-3D', 'https://artificialanalysis.ai/evaluations/aa-3d'],
+    ['Vals Finance Index', 'https://www.vals.ai/benchmarks/finance_index'],
+    ['Vals Tax Agent Bench', 'https://vals.ai/benchmarks/tax_agent_bench'],
+    ['Vals Legal Index', 'https://www.vals.ai/benchmarks/legal_index'],
+    ['Fable 5.2 vs Neon', 'https://artificialanalysis.ai/models/comparisons/claude-fable-5-2-vs-gemini-4-neon'],
+    ['Sonnet 5.5 vs Neon', 'https://artificialanalysis.ai/models/comparisons/claude-sonnet-5-5-vs-gemini-4-neon'],
+    ['Haiku 5.5 vs Neon', 'https://artificialanalysis.ai/models/comparisons/claude-haiku-5-5-vs-gemini-4-neon'],
+    ['Neon vs Opus 5.5', 'https://artificialanalysis.ai/models/comparisons/gemini-4-neon-vs-claude-opus-5-5'],
+    ['GPT-6.3 Astra vs Neon', 'https://artificialanalysis.ai/models/comparisons/gpt-6-3-astra-vs-gemini-4-neon'],
+    ['Neon vs GPT-6.2 Astra', 'https://artificialanalysis.ai/models/comparisons/gemini-4-neon-vs-gpt-6-2-astra'],
+    ['Argon vs Neon', 'https://artificialanalysis.ai/models/comparisons/gemini-4-argon-vs-gemini-4-neon'],
+    ['Carbon vs Neon', 'https://artificialanalysis.ai/models/comparisons/gemini-4-carbon-vs-gemini-4-neon'],
+    ['Hydrogen vs Neon', 'https://artificialanalysis.ai/models/comparisons/gemini-4-hydrogen-vs-gemini-4-neon'],
+    ['Neon vs Muse Wonder Full', 'https://artificialanalysis.ai/models/comparisons/gemini-4-neon-vs-muse-wonder-full'],
+    ['GLM-5.3 vs Neon', 'https://artificialanalysis.ai/models/comparisons/glm-5-3-vs-gemini-4-neon'],
+    ['Grok 4.7 vs Neon', 'https://artificialanalysis.ai/models/comparisons/grok-4-7-vs-gemini-4-neon'],
+    ['DeepSeek V4.1 Flash 1017 vs Neon', 'https://artificialanalysis.ai/models/comparisons/deepseek-v4-1-flash-1017-vs-gemini-4-neon'],
+    ['GPT-6.2 Sol vs Neon', 'https://artificialanalysis.ai/models/comparisons/gpt-6-2-sol-vs-gemini-4-neon'],
+    ['GPT-6.1 Terra vs Neon', 'https://artificialanalysis.ai/models/comparisons/gpt-6-1-terra-vs-gemini-4-neon'],
+    ['GPT-6 Luna vs Neon', 'https://artificialanalysis.ai/models/comparisons/gpt-6-luna-vs-gemini-4-neon'],
+    ['Muse Ember vs Muse Wonder', 'https://artificialanalysis.ai/models/comparisons/muse-ember-vs-muse-wonder'],
+    ['Kimi K3.1 Pro vs Neon', 'https://artificialanalysis.ai/models/comparisons/kimi-k3-1-pro-vs-gemini-4-neon'],
+    ['Claude Opus 5', 'https://artificialanalysis.ai/models/claude-opus-5'],
+    ['GPT-6 Sol', 'https://artificialanalysis.ai/models/gpt-6-sol'],
+    ['GPT-5.6 Sol', 'https://artificialanalysis.ai/models/gpt-5-6-sol'],
+    ['Qwen4 Max vs Neon', 'https://artificialanalysis.ai/models/comparisons/qwen4-max-vs-gemini-4-neon'],
+    ['Qwen3.8 Flash Next vs Neon', 'https://artificialanalysis.ai/models/comparisons/qwen3-8-flash-next-vs-gemini-4-neon'],
+    ['Qwen3.8 Flash Next', 'https://artificialanalysis.ai/models/qwen3-8-flash-next'],
+    ['Qwen4 35B A3B vs Neon', 'https://artificialanalysis.ai/models/comparisons/qwen4-35b-a3b-vs-gemini-4-neon'],
+    ['Claude Opus 5.6', 'https://artificialanalysis.ai/models/claude-opus-5-6'],
+    ['Claude Sonnet 5.6', 'https://artificialanalysis.ai/models/claude-sonnet-5-6'],
+    ['Gemini Helium', 'https://artificialanalysis.ai/models/gemini-helium'],
+    ['MiniMax-M4', 'https://artificialanalysis.ai/models/minimax-m4'],
+    ['DeepSeek V4.1 Flash 1214', 'https://artificialanalysis.ai/models/deepseek-v4-1-flash'],
+    ['SubQ Savant 1.5', 'https://artificialanalysis.ai/models/subq-savant-1-5'],
+    ['GLM-5.4', 'https://artificialanalysis.ai/models/glm-5-4'],
+    ['Muse Ember 1.1', 'https://artificialanalysis.ai/models/muse-ember-1-1'],
+    ['Mistral 5 Flash', 'https://artificialanalysis.ai/models/mistral-5-0-flash'],
+    ['Step 5', 'https://artificialanalysis.ai/models/step-5'],
+    ['Kimi K3.2 Flash', 'https://artificialanalysis.ai/models/kimi-k3-2-flash'],
+  ],
+
+  look: {
+    bloom: 0.9,
+    aberration: 0.35,
+    motionKick: 1,
+    grain: 0.05,
+    scanlines: 0.1,
+    vignette: 0.55,
+    nebula: 0.6,
+    grid: 0.5,
+    stars: 0.6,
+    sweep: 0.5,
+    sparks: 0.7,
+    quality: 1.5,
+  },
+};

@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>AI Model Strengths</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css?v=2.10.0">
+</head>
+<body>
+<!-- The chart: a WebGL canvas (shapes + shader effects) with a crisp label canvas on top -->
+<div id="stage" aria-label="Interactive radar chart of AI model test scores" role="img">
+  <canvas id="gl"></canvas>
+  <canvas id="ui"></canvas>
+</div>
+
+<aside id="side" class="glass">
+  <header>
+    <h1 id="title"></h1>
+    <p class="sub" id="sub"></p>
+  </header>
+  <div class="views" id="views" role="tablist" aria-label="View">
+    <button role="tab" data-v="radar" title="Radar (1)">Radar</button>
+    <button role="tab" data-v="gallery" title="Each model's shape (2)">Shapes</button>
+    <button role="tab" data-v="cost" title="Score against cost or time (3)">Cost</button>
+    <button role="tab" data-v="table" title="All numbers in a table (4)">Table</button>
+  </div>
+  <div class="tray" id="tray"></div>
+  <input class="search" id="search" type="search" placeholder="Search models…" aria-label="Search models" autocomplete="off">
+  <div class="groups" id="groups"></div>
+  <div class="toggles" id="display" hidden>
+    <button class="switch" id="nums" type="button" aria-pressed="true">Show numbers on the chart<span class="trk"><i></i></span></button>
+    <button class="switch" id="scale" type="button" aria-pressed="false"><span id="scalelbl">Outer ring = best of all models</span><span class="trk"><i></i></span></button>
+  </div>
+  <ul class="sources" id="sources" hidden></ul>
+  <div class="updstatus" id="updstatus" role="status" hidden></div>
+  <div class="foot">
+    <button type="button" id="btn-display" aria-expanded="false">Display ▾</button>
+    <button class="upd" id="update" type="button" title="Fetch the latest scores from Artificial Analysis and Vals AI">Update data</button>
+    <button type="button" id="btn-sources" aria-expanded="false">Sources</button>
+  </div>
+</aside>
+<button id="sidetoggle" class="glass round" type="button" aria-label="Show or hide the model list (M)" title="Model list (M)">
+  <svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true"><path d="M3 5h12M3 9h12M3 13h12" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+</button>
+
+<div id="hud" class="glass">
+  <div class="hudtext"><b id="count"></b><span id="ringnote"></span></div>
+  <span id="zoomlvl" title="Zoom level">×1.0</span>
+  <span id="fps" title="Frame rate">0 fps</span>
+  <button class="ico" id="btn-3d" type="button" title="Toggle 3D mode (V)" aria-label="Toggle 3D mode" aria-pressed="false">3D</button>
+  <button class="ico" id="btn-reset" type="button" title="Reset view (R)" aria-label="Reset view">
+    <svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true"><circle cx="9" cy="9" r="5.5" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M9 1.5v3M9 13.5v3M1.5 9h3M13.5 9h3" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg></button>
+  <button class="ico" id="btn-fx" type="button" title="Settings (E)" aria-label="Settings">
+    <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"/><circle cx="12" cy="12" r="3"/></svg></button>
+  <button class="ico" id="btn-png" type="button" title="Save PNG snapshot" aria-label="Save PNG snapshot">
+    <svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true"><rect x="2.2" y="4.5" width="13.6" height="10.2" rx="2" fill="none" stroke="currentColor" stroke-width="1.5"/><circle cx="9" cy="9.6" r="2.7" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M6.2 4.5l1-1.8h3.6l1 1.8" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/></svg></button>
+  <button class="ico" id="btn-full" type="button" title="Full screen (F)" aria-label="Full screen">
+    <svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true"><path d="M2.5 6.5v-4h4M11.5 2.5h4v4M15.5 11.5v4h-4M6.5 15.5h-4v-4" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+  <button class="ico" id="btn-help" type="button" title="Keys and controls (?)" aria-label="Keys and controls">?</button>
+</div>
+
+<div id="costbar" class="glass" hidden>
+  <span>Across:</span>
+  <button type="button" data-x="cost" aria-pressed="true">Cost per task</button>
+  <button type="button" data-x="minutes" aria-pressed="false">Time per task</button>
+</div>
+
+<div id="tip" class="glass" role="status" hidden></div>
+<section id="focus" class="glass" hidden aria-live="polite"></section>
+<section id="fx" class="glass" hidden aria-label="Effects"></section>
+<section id="table" class="glass" hidden aria-label="All scores"></section>
+<section id="help" class="glass" hidden aria-label="Keys and controls"></section>
+<div id="hint">Drag to move · Scroll or pinch to zoom · Click a test name to rank it · Double-click to zoom in</div>
+<div id="ver"></div>
+<div id="nogl" hidden>Your browser has WebGL 2 switched off, so the shader effects are off. The chart still works.</div>
+<div id="dataerr" class="glass" role="alert" hidden></div>
+
+<script src="data.js"></script>
+<script src="fonts.js"></script>
+<script src="gfonts.js"></script>
+<script src="state.js?v=2.10.0"></script>
+<script src="gl.js?v=2.10.0"></script>
+<script src="gl3d.js?v=2.10.0"></script>
+<script src="draw.js?v=2.10.0"></script>
+<script src="ui.js?v=2.10.0"></script>
+<script src="app.js?v=2.10.0"></script>
+<script src="update.js?v=2.10.0"></script>
+</body>
+</html>
