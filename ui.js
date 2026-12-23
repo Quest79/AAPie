@@ -301,11 +301,13 @@ function pickFont(n) {
   LOOK.font = n; retype(); saveLook(); $('font-now').textContent = n;
   $('flist').querySelectorAll('[data-font]').forEach(b => { const on = b.dataset.font === n; b.setAttribute('aria-selected', String(on)); b.tabIndex = on ? 0 : -1; });
 }
+const OVERLAPS = [['plain', 'Plain'], ['end', 'End portal']]; // how shared areas of the radar shapes look
 function renderFx() {
   $('fx').innerHTML = `<button class="x" type="button" aria-label="Close" data-close>×</button><h2>Settings</h2>` +
     `<div class="fxr"><label for="font-q">Font</label><output id="font-now">${esc(LOOK.font)}</output><input type="search" id="font-q" autocomplete="off" value="${esc(fontQ)}"></div>` +
     `<div class="fsrc">${FONT_SRC.map(([k, l]) => `<button type="button" data-src="${k}" aria-pressed="${k === fontSrc}">${l}</button>`).join('')}</div><div class="flist" id="flist" role="listbox" aria-label="Font"></div>` +
     `<div class="fxr"><label for="fx-size">Font size</label><output id="fo-size">${Math.round(LOOK.size * 100)}%</output><input type="range" id="fx-size" data-k="size" min="0.8" max="1.5" step="0.05" value="${LOOK.size}"></div>` +
+    (gl ? `<div class="fxr"><label>Overlap</label></div><div class="fsrc">${OVERLAPS.map(([k, l]) => `<button type="button" data-ov="${k}" aria-pressed="${k === LOOK.overlap}">${l}</button>`).join('')}</div>` : '') +
     FX.map(([k, l, mx]) => `<div class="fxr"><label for="fx-${k}">${l}</label><output id="fo-${k}">${Math.round(LOOK[k] * 100)}%</output><input type="range" id="fx-${k}" data-k="${k}" min="0" max="${mx}" step="0.01" value="${LOOK[k]}"></div>`).join('') +
     `<div class="fxr"><label for="fx-quality">Sharpness (lower = faster)</label><output id="fo-quality">${LOOK.quality}×</output><input type="range" id="fx-quality" data-k="quality" min="1" max="2" step="0.25" value="${LOOK.quality}"></div>` +
     `<div class="fxb"><button type="button" data-p="calm">Calm</button><button type="button" data-p="wild">Wild</button><button type="button" data-p="reset">Reset look</button></div>`;
@@ -462,6 +464,7 @@ function initUI() {
   if (document.fonts) document.fonts.addEventListener('loadingdone', () => { wCache.clear(); legLayoutKey = ''; galCache = null; markDirty(true); });
   $('fx').addEventListener('click', e => { if (e.target.closest('[data-close]')) return toggleFx(false);
     const f = e.target.closest('[data-font]'); if (f) return pickFont(f.dataset.font);
+    const o = e.target.closest('[data-ov]'); if (o) { LOOK.overlap = o.dataset.ov; $('fx').querySelectorAll('[data-ov]').forEach(b => b.setAttribute('aria-pressed', String(b === o))); saveLook(); return markDirty(true); }
     const s = e.target.closest('[data-src]'); if (s) { fontSrc = s.dataset.src; $('fx').querySelectorAll('[data-src]').forEach(b => b.setAttribute('aria-pressed', String(b === s))); return renderFonts(true); } const p = e.target.closest('[data-p]'); if (!p) return;
     Object.assign(LOOK, p.dataset.p === 'calm' ? CALM : p.dataset.p === 'wild' ? WILD : LOOK0); saveLook(); renderFx(); retype(); kick = 1; markDirty(true); });
   $('btn-3d').addEventListener('click', () => set3D(!mode3d));

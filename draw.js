@@ -223,6 +223,15 @@ function drawModels() {
   const nSel = sel.size, fit = fitFor(view === 'table' ? 'radar' : view).z, ms = clamp(Math.sqrt(cam.z / fit), .8, 1.8) * (view === 'gallery' ? .8 : 1);
   const sa = sweepAng(), sweep = LOOK.sweep * vw.radar;
   const vis = M.filter(m => m.a.al > .01);
+  // with the portal overlap on, outlines wait until it is down so they stay on top of it
+  const portalled = portalOn(), later = [];
+  const outline = m => {
+    const a = m.a, al = a.al * m.dim;
+    ctx.beginPath(); m.pts.forEach((p, j) => j ? ctx.lineTo(p[0], p[1]) : ctx.moveTo(p[0], p[1])); ctx.closePath();
+    ctx.lineJoin = 'round'; ctx.strokeStyle = rgba(m.rgb, al); ctx.lineWidth = (1.7 + m.hl * 1.5) * (view === 'cost' ? .8 : 1); ctx.stroke();
+    if (m.hl > .05) { ctx.strokeStyle = `rgba(255,255,255,${.45 * m.hl * a.al})`; ctx.lineWidth = 1; ctx.stroke(); }
+    if (view === 'cost' || vw.cost > .02) { ctx.beginPath(); ctx.arc(m.sx, m.sy, R * a.s * cam.z, 0, TAU); ctx.strokeStyle = rgba(m.rgb, .35 * al * (1 - a.mk)); ctx.lineWidth = 1; ctx.stroke(); }
+  };
   vis.forEach(m => {
     const a = m.a, [sx, sy] = S(a.x, a.y), Rs = R * a.s * cam.z * introE, al = a.al * m.dim;
     const pts = []; for (const ti of ORD) if (a.has[ti]) { const r = Math.max(0, a.r[ti]) * Rs; pts.push([sx + Math.cos(ANG[ti]) * r, sy + Math.sin(ANG[ti]) * r, ti]); }
@@ -231,10 +240,9 @@ function drawModels() {
     const fa = view === 'cost' ? .32 : view === 'gallery' ? .2 : nSel === 1 ? .17 : nSel <= 4 ? .08 : .045;
     ctx.beginPath(); pts.forEach((p, j) => j ? ctx.lineTo(p[0], p[1]) : ctx.moveTo(p[0], p[1])); ctx.closePath();
     ctx.fillStyle = rgba(m.rgb, fa * al * (1 + m.hl)); ctx.fill();
-    ctx.lineJoin = 'round'; ctx.strokeStyle = rgba(m.rgb, al); ctx.lineWidth = (1.7 + m.hl * 1.5) * (view === 'cost' ? .8 : 1); ctx.stroke();
-    if (m.hl > .05) { ctx.strokeStyle = `rgba(255,255,255,${.45 * m.hl * a.al})`; ctx.lineWidth = 1; ctx.stroke(); }
-    if (view === 'cost' || vw.cost > .02) { ctx.beginPath(); ctx.arc(sx, sy, R * a.s * cam.z, 0, TAU); ctx.strokeStyle = rgba(m.rgb, .35 * al * (1 - a.mk)); ctx.lineWidth = 1; ctx.stroke(); }
+    if (portalled) later.push(m); else outline(m);
   });
+  if (portalled) { drawPortal(later.filter(m => m.a.al > .5).map(m => m.pts), vw.radar * introE); later.forEach(outline); }
   markMs = ms;
   // sparks running along each outline (with WebGL they live on the small fx layer instead, see drawFx)
   if (LOOK.sparks > 0 && !gl) drawSparks(ctx, vis, ms, nSel);

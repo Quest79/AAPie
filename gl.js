@@ -226,3 +226,74 @@ function renderGL(uploadChart = true, srcTex = null, fxOn = false) {
   gl.uniform1f(U.uNeb, LOOK.nebula); gl.uniform1f(U.uGrid, in3d ? 0 : LOOK.grid); gl.uniform1f(U.uStars, LOOK.stars); gl.uniform1f(U.uPolar, in3d ? 0 : vw.radar);
   gl.drawArrays(gl.TRIANGLES, 0, 3);
 }
+
+/* ---------------- "End portal" overlap: where two or more radar shapes cover the same spot ---------------- */
+// Every shape is added into a mask canvas, so the shader only has to read how many cover a pixel (any number of models).
+const FS_PORTAL = `#version 300 es
+precision highp float;
+uniform sampler2D uMask; uniform vec2 uRes; uniform float uT, uQ, uFade; out vec4 o;
+float hash(vec2 p){ return fract(sin(dot(p, vec2(41.3, 289.1)))*43758.5453); }
+float noise(vec2 p){ vec2 i=floor(p), f=fract(p); f=f*f*(3.-2.*f);
+  return mix(mix(hash(i),hash(i+vec2(1,0)),f.x), mix(hash(i+vec2(0,1)),hash(i+vec2(1,1)),f.x), f.y); }
+float fbm(vec2 p){ return .55*noise(p)+.3*noise(p*2.1)+.15*noise(p*4.3); }
+const vec3 END[16] = vec3[](vec3(.022,.098,.111), vec3(.012,.096,.089), vec3(.028,.102,.100), vec3(.047,.110,.115), vec3(.065,.118,.097), vec3(.064,.087,.124),
+  vec3(.085,.112,.166), vec3(.097,.154,.091), vec3(.106,.131,.195), vec3(.098,.110,.187), vec3(.134,.138,.149), vec3(.070,.243,.236), vec3(.197,.143,.215),
+  vec3(.047,.315,.322), vec3(.205,.390,.302), vec3(.081,.315,.661));
+// 15 layers of square specks, each turned, scaled and drifting differently, fixed to the screen
+vec3 sky(vec2 s){
+  vec3 sum = END[0]*(.22 + .2*fbm(s/260. + uT*.02));
+  for(int i=1;i<16;i++){
+    float L=float(i), a=radians((L*L*4321. + L*9.)*2.);
+    vec2 uv = mat2(cos(a),sin(a),-sin(a),cos(a)) * (s/2000.) * max(4.5-L/4., 1.9)*2.;
+    uv += vec2(17./L, (2.+L/1.5)*uT*.0028);
+    vec2 cell = mod(floor(uv*128.),256.), big = mod(floor(uv*64.),256.);
+    float v = step(.962, hash(cell+L*19.)) * (.3+.7*hash(cell*1.7+L));
+    v = max(v, step(.988, hash(big+L*7.)) * .9);
+    sum += v*END[i]*2.1;
+  }
+  return sum;
+}
+float cover(vec2 px){ return smoothstep(1.2, 1.8, texture(uMask, px/uRes).r*255./8.); }
+void main(){
+  float c = cover(gl_FragCoord.xy); if(c<=0.){ o=vec4(0); return; }
+  float near = 0.; // share of the surroundings that is also overlap; less than 1 means the border is close
+  for(int i=0;i<8;i++){ float a=float(i)*.7854; vec2 d=vec2(cos(a),sin(a))*uQ; near += cover(gl_FragCoord.xy+d*3.) + cover(gl_FragCoord.xy+d*8.); }
+  float rim = clamp((1.-near/16.)*2., 0., 1.);
+  vec3 col = sky(vec2(gl_FragCoord.x, uRes.y-gl_FragCoord.y)/uQ) + vec3(.25,.75,.65)*rim*.45;
+  float al = c*.94*uFade;
+  o = vec4(min(col*.68, 1.)*al, al);
+}`;
+let portal = null;
+function initPortal() {
+  const cv = document.createElement('canvas'), mask = document.createElement('canvas');
+  const g = cv.getContext('webgl2', { premultipliedAlpha: true }), mx = mask.getContext('2d');
+  const sh = (type, src) => { const s = g.createShader(type); g.shaderSource(s, src); g.compileShader(s);
+    if (!g.getShaderParameter(s, g.COMPILE_STATUS)) throw new Error(g.getShaderInfoLog(s)); return s; };
+  const p = g.createProgram(); g.attachShader(p, sh(g.VERTEX_SHADER, VS)); g.attachShader(p, sh(g.FRAGMENT_SHADER, FS_PORTAL));
+  g.bindAttribLocation(p, 0, 'p'); g.linkProgram(p); if (!g.getProgramParameter(p, g.LINK_STATUS)) throw new Error(g.getProgramInfoLog(p));
+  g.useProgram(p);
+  g.bindBuffer(g.ARRAY_BUFFER, g.createBuffer()); g.bufferData(g.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), g.STATIC_DRAW);
+  g.enableVertexAttribArray(0); g.vertexAttribPointer(0, 2, g.FLOAT, false, 0, 0);
+  g.bindTexture(g.TEXTURE_2D, g.createTexture());
+  [g.TEXTURE_MIN_FILTER, g.TEXTURE_MAG_FILTER].forEach(k => g.texParameteri(g.TEXTURE_2D, k, g.LINEAR));
+  [g.TEXTURE_WRAP_S, g.TEXTURE_WRAP_T].forEach(k => g.texParameteri(g.TEXTURE_2D, k, g.CLAMP_TO_EDGE));
+  g.pixelStorei(g.UNPACK_FLIP_Y_WEBGL, true);
+  const u = n => g.getUniformLocation(p, n);
+  return { cv, mask, g, mx, res: u('uRes'), t: u('uT'), q: u('uQ'), fade: u('uFade') };
+}
+// shapes: each a list of [x, y] in page pixels
+function drawPortal(shapes, fade) {
+  if (shapes.length < 2) return;
+  if (!portal) portal = initPortal();
+  const { cv, mask, g, mx } = portal, w = cc.width, h = cc.height;
+  if (cv.width !== w || cv.height !== h) { cv.width = mask.width = w; cv.height = mask.height = h; }
+  mx.setTransform(1, 0, 0, 1, 0, 0); mx.globalCompositeOperation = 'source-over'; mx.fillStyle = '#000'; mx.fillRect(0, 0, w, h);
+  mx.setTransform(q, 0, 0, q, 0, 0); mx.globalCompositeOperation = 'lighter'; mx.fillStyle = 'rgb(8,0,0)';
+  for (const pts of shapes) { mx.beginPath(); pts.forEach((p, j) => j ? mx.lineTo(p[0], p[1]) : mx.moveTo(p[0], p[1])); mx.closePath(); mx.fill(); }
+  g.viewport(0, 0, w, h);
+  g.texImage2D(g.TEXTURE_2D, 0, g.RGBA, g.RGBA, g.UNSIGNED_BYTE, mask);
+  g.uniform2f(portal.res, w, h); g.uniform1f(portal.t, performance.now() / 1000 % 3600); g.uniform1f(portal.q, q); g.uniform1f(portal.fade, fade);
+  g.drawArrays(g.TRIANGLES, 0, 3);
+  ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.drawImage(cv, 0, 0); ctx.restore();
+}
+const portalOn = () => LOOK.overlap === 'end' && !!gl && view === 'radar' && !is3D() && sel.size > 1;

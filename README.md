@@ -49,6 +49,10 @@ Everything the chart shows lives in `data.js`:
 
 The app remembers your ticked models, view and effect settings in the browser. **Reset look** in the Settings panel (press E) goes back to the `look` values in `data.js`.
 
+## Overlap
+
+Settings (E) → Overlap picks how the shared area of the radar shapes looks: **Plain**, or **End portal** (layers of drifting specks, where two or more models cover the same spot).
+
 ## Fonts
 
 Settings (E) lists every font on this computer and Google Fonts' Display category, each shown in itself. `update-fonts.js` rewrites the lists whenever the server starts (or run `node update-fonts.js`): your installed fonts go in `fonts.js`, which stays on your computer, and Google's in `gfonts.js`. Without `fonts.js` the list offers common system fonts instead. Google fonts are downloaded when shown or picked, so they need a connection.

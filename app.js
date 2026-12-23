@@ -4,7 +4,7 @@
    ===================================================================== */
 'use strict';
 
-let rafId = 0, lastFrame = -1, lastZoomText = '', lastTex3d = null, lastChartUpload = 0;
+let lastPortal = 0, rafId = 0, lastFrame = -1, lastZoomText = '', lastTex3d = null, lastChartUpload = 0;
 function wake() {
   if (!DATA_OK || rafId) return;
   lastFrame = -1;
@@ -31,6 +31,7 @@ function tickFrame(dt) {
     if (GL3D.updateCam(dt, drag)) moving = true;
     if (view === 'radar' && GL3D.stepLayerHeights(dt)) moving = true;
   }
+  if (portalOn() && performance.now() - lastPortal > 32) { chartDirty = true; lastPortal = performance.now(); } // drifts slowly: 30 redraws a second are enough
   const fxOn = !in3d && !!gl && hasFxAnim();
   const needChart = chartDirty || moving || (!gl && hasFxAnim());
   const needUI = uiDirty || needChart || uiAnimating;
@@ -91,7 +92,7 @@ function loop(now) {
   lastFrame = now;
   const st = tickFrame(dt);
   rafId = 0;
-  if (st.moving || uiAnimating || hasFxAnim() || hasBgAnim() || drag) {
+  if (st.moving || uiAnimating || hasFxAnim() || hasBgAnim() || portalOn() || drag) {
     rafId = requestAnimationFrame(loop);
   }
 }

@@ -2,7 +2,7 @@
    AI Model Strengths — state, data validation, models & saved settings
    ===================================================================== */
 'use strict';
-const VERSION = '2.10.0';
+const VERSION = '2.11.0';
 const $ = id => document.getElementById(id);
 const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 const KNOWN_SHAPES = new Set([
@@ -211,7 +211,7 @@ const save = () => {
     lv: Object.fromEntries(M.filter(m => !isDef(m)).map(m => [m.key, m.li])) })); } catch (e) { /* private mode */ }
   syncHash();
 };
-const LOOK0 = Object.assign({ bloom: .9, aberration: .35, motionKick: 1, grain: .05, scanlines: .1, vignette: .55, nebula: .6, grid: .5, stars: .6, sweep: .5, sparks: .7, quality: 1.5, font: 'Inter', size: 1 }, DATA_OK ? D.look || {} : {});
+const LOOK0 = Object.assign({ bloom: .9, aberration: .35, motionKick: 1, grain: .05, scanlines: .1, vignette: .55, nebula: .6, grid: .5, stars: .6, sweep: .5, sparks: .7, quality: 1.5, font: 'Inter', size: 1, overlap: 'plain' }, DATA_OK ? D.look || {} : {});
 let LOOK = { ...LOOK0 }; try { Object.assign(LOOK, JSON.parse(localStorage.getItem(LSL) || '{}')); } catch (e) { /* ignore */ }
 const fpx = n => +(n * LOOK.size).toFixed(2) + 'px'; // a canvas label size at the chosen text size
 function applyType() {
