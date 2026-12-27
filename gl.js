@@ -215,7 +215,8 @@ function renderGL(uploadChart = true, srcTex = null, fxOn = false) {
   const [ox, oy] = S(0, 0);
   gl.uniform2f(U.uRes, cw, ch); gl.uniform1f(U.uTime, time); gl.uniform1f(U.uN, N);
   gl.uniform3f(U.uOrigin, ox * q, oy * q, cam.z * q); gl.uniform2f(U.uPar, (in3d ? GL3D.cam.yaw * 180 : cam.x * .8) * q, (in3d ? GL3D.cam.pitch * 180 : cam.y * .8) * q);
-  gl.uniform4f(U.uSweep, ox * q, oy * q, R * cam.z * q * introE, sweepAng()); gl.uniform1f(U.uSweepAmt, in3d ? 0 : LOOK.sweep * vw.radar);
+  gl.uniform4f(U.uSweep, ox * q, oy * q, R * cam.z * q * introE, sweepAng()); const flat = in3d || multi(); // the grid and sweep are centred on a single chart
+  gl.uniform1f(U.uSweepAmt, flat ? 0 : LOOK.sweep * vw.radar);
   gl.uniform3f(U.uTint, tint[0] * .6, tint[1] * .6, tint[2] * .6);
   gl.uniform1f(U.uBloom, LOOK.bloom); gl.uniform1f(U.uCA, LOOK.aberration * (1 + kick * 1.5)); gl.uniform1f(U.uKick, kick); gl.uniform1f(U.uFxAmt, fxOn ? 1 : 0);
   // a non-finite value here would make the colour-fringe shader drop red and blue (everything turns green), so never pass one
@@ -223,6 +224,6 @@ function renderGL(uploadChart = true, srcTex = null, fxOn = false) {
   const mk = (mot * 6 + kick * 1.5) * LOOK.motionKick * q;
   gl.uniform2f(U.uMotion, -mdx * mk, mdy * mk);
   gl.uniform1f(U.uGrain, LOOK.grain); gl.uniform1f(U.uScan, LOOK.scanlines); gl.uniform1f(U.uVig, LOOK.vignette);
-  gl.uniform1f(U.uNeb, LOOK.nebula); gl.uniform1f(U.uGrid, in3d ? 0 : LOOK.grid); gl.uniform1f(U.uStars, LOOK.stars); gl.uniform1f(U.uPolar, in3d ? 0 : vw.radar);
+  gl.uniform1f(U.uNeb, LOOK.nebula); gl.uniform1f(U.uGrid, flat ? 0 : LOOK.grid); gl.uniform1f(U.uStars, LOOK.stars); gl.uniform1f(U.uPolar, flat ? 0 : vw.radar);
   gl.drawArrays(gl.TRIANGLES, 0, 3);
 }

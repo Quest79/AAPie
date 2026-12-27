@@ -42,8 +42,25 @@ function galGrid() {
   return (galCache = { ...b, pos, SX, SY });
 }
 const fitText = (font, s, max) => { if (tw(font, s) <= max) return s; while (s.length > 2 && tw(font, s + '…') > max) s = s.slice(0, -1); return s + '…'; };
+const multi = () => pies.length > 1 && (view === 'radar' || view === 'table') && !is3D();
+// World centre of every chart at the default zoom z: two side by side, three or four in two rows.
+function pieGrid() {
+  const n = pies.length, b = vpTarget(), cols = 2, rows = n > 2 ? 2 : 1, padX = 130 * LOOK.size, padY = 40 * LOOK.size;
+  const z = Math.max(.1, Math.min(((b.r - b.l) / cols - 2 * padX) / (2 * B2), ((b.b - b.t) / rows - 2 * padY) / (2 * B2)));
+  const SX = 2 * B2 + 2 * padX / z, SY = 2 * B2 + 2 * padY / z;
+  return { z, padX, padY, pos: pies.map((_, k) => [n === 3 && k === 2 ? 0 : (k % 2 - .5) * SX, rows > 1 ? (Math.floor(k / 2) - .5) * SY : 0]) };
+}
+// the chart nearest a screen point; with `inside`, only if the point is on or close to it
+function pieAt(x, y, inside) {
+  if (!multi()) return act;
+  let best = act, bd = Infinity;
+  pieGrid().pos.forEach(([ox, oy], k) => { const [sx, sy] = S(ox, oy), d = Math.hypot(x - sx, y - sy); if (d < bd) { bd = d; best = k; } });
+  return inside && bd > B2 * cam.z + 40 ? act : best;
+}
+let dropPie = null; // chart a dragged model is over
 function fitFor(v) {
   const b = vpTarget(), w = b.r - b.l, h = b.b - b.t;
+  if (v === 'radar' && multi()) return { x: 0, y: 0, z: pieGrid().z };
   if (v === 'gallery') return { x: 0, y: 0, z: galGrid().z };
   if (v === 'cost') return { x: -R * .35, y: R * .12, z: Math.max(.15, Math.min((w - 170) / (PW + R * 1.3), (h - 100) / (PH + R * .3))) };
   const pad = clamp(w * .18, 40, 150) * LOOK.size; // room for the test names; shrinks on narrow screens so the chart stays big
@@ -79,8 +96,9 @@ const S = (wx, wy) => [vcx + (wx - cam.x) * cam.z, vcy + (wy - cam.y) * cam.z];
 /* ---------------- targets (where every model wants to be) ---------------- */
 const vw = { radar: 0, gallery: 0, cost: 0 }, vwv = { radar: 0, gallery: 0, cost: 0 };
 function refMax() {
-  if (scaleAll || sel.size < 2) return gmax; // one model alone would just fill the outer ring, so compare it with all models
-  const pool = M.filter(m => sel.has(m.key));
+  const on = shown();
+  if (scaleAll || on.size < 2) return gmax; // one model alone would just fill the outer ring, so compare it with all models
+  const pool = M.filter(m => on.has(m.key));
   return T.map((_, i) => { let b = -Infinity; pool.forEach(m => { const v = m.cur[i]; if (v != null && v > b) b = v; }); return b; });
 }
 function costPos(m) {
@@ -91,13 +109,13 @@ function costPos(m) {
 }
 function retarget(stagger) {
   if (view === 'cost') plotFit();
-  const ref = refMax(), g = view === 'gallery' ? galGrid() : null, global = view === 'gallery' || view === 'cost';
+  const on = shown(), ref = refMax(), g = view === 'gallery' ? galGrid() : null, global = view === 'gallery' || view === 'cost';
   ORDER.forEach((m, j) => {
     const t = { r: new Float32Array(NT), has: new Uint8Array(NT), x: 0, y: 0, s: 1, al: 0, mk: 1 };
     for (let i = 0; i < NT; i++) { const v = m.cur[i]; if (v == null) continue; t.has[i] = 1; t.r[i] = Z(global ? grel(m, i) : relTo(ref[i], v, i)); }
     if (view === 'gallery') { [t.x, t.y] = g.pos[j]; t.al = 1; }
     else if (view === 'cost') { [t.x, t.y] = costPos(m); t.s = .16; t.al = 1; t.mk = 0; }
-    else t.al = sel.has(m.key) ? 1 : 0;
+    else t.al = on.has(m.key) ? 1 : 0;
     m.a.pend = t; m.a.wait = stagger ? j * .028 : 0;
   });
 }
@@ -218,11 +236,20 @@ function drawPlot(al) {
 }
 function xTicks() { return xMode === 'cost' ? [[.1, '$0.10'], [.3, '$0.30'], [1, '$1'], [3, '$3'], [10, '$10'], [30, '$30']] : Array.from({ length: xMax / 10 + 1 }, (_, i) => [i * 10, i * 10 + ' min']); }
 function xAt(v, x0, x1) { if (xMode === 'cost') { const lo = Math.log10(.1), hi = Math.log10(30); return lerp(x0, x1, (Math.log10(v) - lo) / (hi - lo)); } return lerp(x0, x1, v / xMax); }
+// what is on screen: the models themselves, or with several charts one stand-in per model per chart
+let drawn = [];
+function instances() {
+  if (!multi()) return M.filter(m => m.a.al > .01);
+  pies[act] = sel;
+  const { pos } = pieGrid();
+  return pies.flatMap((s, k) => M.filter(m => s.has(m.key) && m.a.al > .01).map(m => Object.assign(Object.create(m), { base: m, pie: k, ox: pos[k][0], oy: pos[k][1] })));
+}
+const countOn = m => multi() ? pies[m.pie].size : sel.size;
 function drawModels() {
   hitV = [];
-  const nSel = sel.size, fit = fitFor(view === 'table' ? 'radar' : view).z, ms = clamp(Math.sqrt(cam.z / fit), .8, 1.8) * (view === 'gallery' ? .8 : 1);
+  const fit = fitFor(view === 'table' ? 'radar' : view).z, ms = clamp(Math.sqrt(cam.z / fit), .8, 1.8) * (view === 'gallery' ? .8 : 1);
   const sa = sweepAng(), sweep = LOOK.sweep * vw.radar;
-  const vis = M.filter(m => m.a.al > .01);
+  const vis = drawn = instances();
   // with an overlap effect on, outlines wait until it is down so they stay on top of it
   const portalled = overlapOn(), later = [];
   const outline = m => {
@@ -233,19 +260,24 @@ function drawModels() {
     if (view === 'cost' || vw.cost > .02) { ctx.beginPath(); ctx.arc(m.sx, m.sy, R * a.s * cam.z, 0, TAU); ctx.strokeStyle = rgba(m.rgb, .35 * al * (1 - a.mk)); ctx.lineWidth = 1; ctx.stroke(); }
   };
   vis.forEach(m => {
-    const a = m.a, [sx, sy] = S(a.x, a.y), Rs = R * a.s * cam.z * introE, al = a.al * m.dim;
+    const a = m.a, [sx, sy] = S(a.x + (m.ox || 0), a.y + (m.oy || 0)), Rs = R * a.s * cam.z * introE, al = a.al * m.dim;
     const pts = []; for (const ti of ORD) if (a.has[ti]) { const r = Math.max(0, a.r[ti]) * Rs; pts.push([sx + Math.cos(ANG[ti]) * r, sy + Math.sin(ANG[ti]) * r, ti]); }
     m.pts = pts; m.sx = sx; m.sy = sy; m.Rs = Rs;
     if (pts.length < 2 || sx + Rs < -50 || sx - Rs > W + 50 || sy + Rs < -50 || sy - Rs > H + 50) return;
-    const fa = view === 'cost' ? .32 : view === 'gallery' ? .2 : nSel === 1 ? .17 : nSel <= 4 ? .08 : .045;
+    const fa = view === 'cost' ? .32 : view === 'gallery' ? .2 : countOn(m) === 1 ? .17 : countOn(m) <= 4 ? .08 : .045;
     ctx.beginPath(); pts.forEach((p, j) => j ? ctx.lineTo(p[0], p[1]) : ctx.moveTo(p[0], p[1])); ctx.closePath();
     ctx.fillStyle = rgba(m.rgb, fa * al * (1 + m.hl)); ctx.fill();
     if (portalled) later.push(m); else outline(m);
   });
-  if (portalled) { drawOverlap(later.filter(m => m.a.al > .5), vw.radar * introE); later.forEach(outline); }
+  if (portalled) {
+    const full = later.filter(m => m.a.al > .5);
+    if (multi()) pieGrid().pos.forEach(([ox, oy], k) => drawOverlap(full.filter(m => m.pie === k), vw.radar * introE, ox, oy));
+    else drawOverlap(full, vw.radar * introE);
+    later.forEach(outline);
+  }
   markMs = ms;
   // sparks running along each outline (with WebGL they live on the small fx layer instead, see drawFx)
-  if (LOOK.sparks > 0 && !gl) drawSparks(ctx, vis, ms, nSel);
+  if (LOOK.sparks > 0 && !gl) drawSparks(ctx, vis, ms, sel.size);
   vis.forEach(m => {
     const a = m.a, al = a.al * m.dim; if (!m.pts) return;
     if (a.mk > .01) m.pts.forEach(([x, y, ti]) => {
@@ -253,7 +285,7 @@ function drawModels() {
       const d = ((sa - ANG[ti]) % TAU + TAU) % TAU, fl = sweep > 0 && !gl ? Math.exp(-d * 5) * sweep : 0;
       drawMark(ctx, m.shape, x, y, ms * (1 + .55 * fl + .3 * m.hl), m.color, al * a.mk);
       if (fl > .05) { ctx.globalCompositeOperation = 'lighter'; ctx.beginPath(); ctx.arc(x, y, 3 * ms, 0, TAU); ctx.fillStyle = `rgba(200,235,255,${fl * .7 * al})`; ctx.fill(); ctx.globalCompositeOperation = 'source-over'; }
-      if (a.al > .5 && a.mk > .5) hitV.push({ x, y, m, ti });
+      if (a.al > .5 && a.mk > .5) hitV.push({ x, y, m: m.base || m, pie: m.pie ?? act, ti });
     });
     if (a.mk < .99) drawMark(ctx, m.shape, m.sx, m.sy, 1.5 * (1 + .3 * m.hl), m.color, al * (1 - a.mk));
   });
@@ -282,7 +314,7 @@ function drawSparks(c, vis, ms, nSel) {
 let markMs = 1;
 function drawFx() {
   fx.setTransform(1, 0, 0, 1, 0, 0); fx.clearRect(0, 0, fxc.width, fxc.height); fx.setTransform(fq, 0, 0, fq, 0, 0);
-  const vis = M.filter(m => m.a.al > .01 && m.pts), ms = markMs;
+  const vis = drawn.filter(m => m.a.al > .01 && m.pts), ms = markMs;
   if (LOOK.sparks > 0 && view !== 'cost') drawSparks(fx, vis, ms, sel.size);
   const sweep = LOOK.sweep * vw.radar; if (sweep <= 0) return;
   const sa = sweepAng(); fx.globalCompositeOperation = 'lighter';
@@ -298,7 +330,13 @@ function drawChart() {
   if (gl) ctx.clearRect(0, 0, cc.width, cc.height);
   else { const g = ctx.createLinearGradient(0, 0, 0, cc.height); g.addColorStop(0, '#04050a'); g.addColorStop(1, '#0a0d18'); ctx.fillStyle = g; ctx.fillRect(0, 0, cc.width, cc.height); }
   ctx.setTransform(q, 0, 0, q, 0, 0);
-  if (vw.radar > .01) drawFrame(0, 0, 1, vw.radar, true);
+  if (vw.radar > .01 && multi()) pieGrid().pos.forEach(([ox, oy], k) => {
+    drawFrame(ox, oy, 1, vw.radar, true);
+    if (k !== (dropPie ?? act)) return;
+    const [sx, sy] = S(ox, oy);
+    ctx.beginPath(); ctx.arc(sx, sy, B2 * cam.z * introE + 3, 0, TAU); ctx.strokeStyle = `rgba(143,211,255,${(dropPie == null ? .55 : .95) * vw.radar})`; ctx.lineWidth = dropPie == null ? 1.6 : 3; ctx.stroke();
+  });
+  else if (vw.radar > .01) drawFrame(0, 0, 1, vw.radar, true);
   if (vw.gallery > .01) ORDER.forEach(m => drawFrame(m.a.x, m.a.y, m.a.s, vw.gallery * m.a.al, false));
   if (vw.cost > .01) drawPlot(vw.cost);
   drawModels();
@@ -309,7 +347,7 @@ function drawChart() {
 // Top left of the free area. Picks font size and column count so it stays on screen and covers as little
 // of the radar (at its default framing) as it can. Shown on Radar and 3D Radar; Shapes and Cost name every model already.
 const lvName = m => m.lv[m.li].n || '';
-const legendAlpha = () => vw.radar * introE * (view === 'table' ? 0 : 1);
+const legendAlpha = () => vw.radar * introE * (view === 'table' || multi() ? 0 : 1); // several charts each list their own models
 const legendList = () => ORDER.filter(m => sel.has(m.key));
 let legLayout = null, legLayoutKey = '';
 function legendLayout(list) {
@@ -411,13 +449,13 @@ function arcText(s, cx, cy, r, mid, flip, al, span) {
     u.globalAlpha = al; u.fillStyle = '#e8e7e2'; u.fillText(ch, 0, 0); u.restore(); a = flip ? a - da : a + da; }
   u.globalAlpha = 1;
 }
-function axisLabels(sx, sy, Rs, al, interactive) {
-  const k = Rs / R, F1 = `500 ${fpx(12.5)} ${FONT}`, F2 = `400 ${fpx(11.5)} ${FONT}`;
+function axisLabels(sx, sy, Rs, al, interactive, compact) {
+  const k = Rs / R, F1 = `500 ${fpx(compact ? 10.5 : 12.5)} ${FONT}`, F2 = `400 ${fpx(11.5)} ${FONT}`;
   for (const ti of ORD) {
     const a = ANG[ti], c = Math.cos(a), s = Math.sin(a), rr = B2 * k + 14, py = sy + s * rr;
     const align = c > .1 ? 'left' : c < -.1 ? 'right' : 'center', lh = 15 * LOOK.size, y0 = s < -.6 ? py - lh - 1 : s > .6 ? py + 12 * LOOK.size : py - lh / 2 + 4;
     // keep the whole label inside the free area (phones, open side panels): slide it inward rather than cut it off
-    const lw = Math.max(tw(F1, T[ti].name), tw(F2, T[ti].bench)), XL = (vp.ok ? vp.l : 0) + 8, XR = (vp.ok ? vp.r : W) - 8;
+    const lw = Math.max(tw(F1, T[ti].name), compact ? 0 : tw(F2, T[ti].bench)), XL = (vp.ok ? vp.l : 0) + 8, XR = (vp.ok ? vp.r : W) - 8;
     let px = sx + c * rr;
     // (the slide is capped at one label width, so labels still leave the screen when the chart is panned away)
     if (align === 'left') px = Math.max(px - lw, Math.min(px, XR - lw));
@@ -425,8 +463,8 @@ function axisLabels(sx, sy, Rs, al, interactive) {
     else px = clamp(clamp(px, XL + lw / 2, XR - lw / 2), px - lw / 2, px + lw / 2);
     const hot = interactive && ((hover && hover.type === 'axis' && hover.ti === ti) || focusTest === ti);
     say(T[ti].name, px, y0, F1, hot ? '#ffffff' : '#c9c8bf', al, align);
-    say(T[ti].bench, px, y0 + lh, F2, hot ? '#8fd3ff' : '#a3a29c', al, align);
-    if (interactive) { const w = Math.max(tw(F1, T[ti].name), tw(F2, T[ti].bench)), xl = align === 'left' ? px : align === 'right' ? px - w : px - w / 2;
+    if (!compact) say(T[ti].bench, px, y0 + lh, F2, hot ? '#8fd3ff' : '#a3a29c', al, align);
+    if (interactive) { const w = lw, xl = align === 'left' ? px : align === 'right' ? px - w : px - w / 2;
       hitAx.push({ x0: xl - 6, y0: y0 - 14, x1: xl + w + 6, y1: y0 + lh + 6, ti }); }
   }
   const band = (B2 - B1) * k;
@@ -458,12 +496,29 @@ function scoreLabels(sx, sy, Rs, list, al, fid) {
     });
   }
 }
+// each chart's number and model list, in the free corner above and left of its ring
+function pieTitle(k, sx, sy, al) {
+  const ro = B2 * cam.z, g = pieGrid(), x = sx - ro - g.padX + 12, lh = 16 * LOOK.size, F = `600 ${fpx(12.5)} ${FONT}`;
+  let y = sy - ro - g.padY + 16 * LOOK.size;
+  say('Chart ' + (k + 1), x, y, `700 ${fpx(13)} ${FONT}`, k === act ? '#8fd3ff' : '#c9c8bf', al);
+  ORDER.filter(m => pies[k].has(m.key)).forEach(m => { y += lh; drawMark(u, m.shape, x + 5, y - 4.5, 1, m.color, al * m.dim); say(nm(m), x + 15, y, F, m.color, al * Math.max(.4, m.dim)); });
+  if (!pies[k].size) say('Drag a model here', sx, sy - 6, F, '#c9c8bf', al, 'center');
+}
 function drawUI() {
   u.setTransform(dpr, 0, 0, dpr, 0, 0); u.clearRect(0, 0, W, H);
   hitAx = []; hitMini = []; hitOrb = [];
   split = clamp((mot * 5 + kick * 2.2) * LOOK.motionKick, 0, 7);
   uiAnimating = split > .35;
-  if (vw.radar > .02) {
+  if (vw.radar > .02 && multi()) {
+    pies[act] = sel;
+    const Rs = R * cam.z * introE, al = vw.radar * introE;
+    pieGrid().pos.forEach(([ox, oy], k) => {
+      const [sx, sy] = S(ox, oy);
+      if (Rs > 60) axisLabels(sx, sy, Rs, al, view === 'radar', Rs < 300);
+      if (k === act) scoreLabels(sx, sy, Rs, ORDER.filter(m => pies[k].has(m.key)), al, 'r' + k);
+      pieTitle(k, sx, sy, al);
+    });
+  } else if (vw.radar > .02) {
     const [sx, sy] = S(0, 0), Rs = R * cam.z * introE, al = vw.radar * introE;
     if (Rs > 40) {
       axisLabels(sx, sy, Rs, al, view === 'radar');

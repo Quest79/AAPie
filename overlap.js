@@ -315,9 +315,9 @@ function sectorEdges(ms) {
   });
   return out;
 }
-const overlapOn = () => LOOK.overlap !== 'plain' && (LOOK.overlap === 'end' || LOOK.overlap in GLASS) && !!gl && !softGL && !ovlBroken && view === 'radar' && !is3D() && sel.size > 1;
+const overlapOn = () => LOOK.overlap !== 'plain' && (LOOK.overlap === 'end' || LOOK.overlap in GLASS) && !!gl && !softGL && !ovlBroken && view === 'radar' && !is3D() && (pies.length > 1 ? pies.some(s => s.size > 1) : sel.size > 1);
 // ms: the models on the chart, with their outline points in page pixels
-function drawOverlap(ms, fade) {
+function drawOverlap(ms, fade, cx = 0, cy = 0) {
   ms = ms.filter(m => m.pts.length > 2); if (ms.length < 2) return;
   try {
     if (!ovl) ovl = initOverlap();
@@ -342,7 +342,7 @@ function drawOverlap(ms, fade) {
       g.texImage2D(g.TEXTURE_2D, 0, g.RGBA32F, N, ms.length, 0, g.RGBA, g.FLOAT, sectorEdges(ms));
       g.activeTexture(g.TEXTURE2); g.bindTexture(g.TEXTURE_2D, ovl.col); g.uniform1i(U('uCol'), 2);
       g.texImage2D(g.TEXTURE_2D, 0, g.RGBA8, 1, ms.length, 0, g.RGBA, g.UNSIGNED_BYTE, new Uint8Array(ms.flatMap(m => [...m.rgb.map(Math.round), goesRound(m) ? 255 : 0])));
-      const [ox, oy] = S(0, 0);
+      const [ox, oy] = S(cx, cy);
       g.uniform1i(U('uM'), ms.length); g.uniform1i(U('uN'), N); g.uniform2f(U('uO'), ox * q, oy * q);
       g.uniform1f(U('uS'), Math.max(.05, R * cam.z * introE / 330)); // the glass scales and moves with the chart
     }

@@ -2,7 +2,7 @@
    AI Model Strengths — state, data validation, models & saved settings
    ===================================================================== */
 'use strict';
-const VERSION = '2.13.0';
+const VERSION = '2.14.0';
 const $ = id => document.getElementById(id);
 const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 const KNOWN_SHAPES = new Set([
@@ -179,6 +179,7 @@ function parseHash() {
   if (p.has('s')) out.scaleAll = p.get('s') === '1';
   if (p.has('x')) out.xMode = p.get('x');
   if (p.has('b')) out.baseK = p.get('b') || null;
+  if (p.has('p')) { out.pies = p.get('p').split(';').map(s => s.split(',').filter(Boolean)); out.act = +p.get('a') || 0; }
   return out;
 }
 const hst = parseHash();
@@ -187,6 +188,12 @@ let view = ['radar', 'gallery', 'cost', 'table'].includes(hst.view ?? st.view) ?
 let showNums = hst.nums ?? st.nums ?? true, scaleAll = !!(hst.scaleAll ?? st.scaleAll);
 let xMode = (hst.xMode ?? st.xMode) === 'minutes' ? 'minutes' : 'cost';
 let mode3d = !!(hst.mode3d ?? st.mode3d);
+// Up to 4 radar charts, each with its own models. sel is always the active chart's set.
+let pies = [sel], act = 0;
+{ const from = hst.pies ?? (hst.sel ? null : st.pies);
+  if (DATA_OK && from && from.length) { pies = from.slice(0, 4).map(a => new Set(a.filter(k => byK[k]))); act = clamp(+(hst.act ?? st.act) || 0, 0, pies.length - 1); sel = pies[act]; } }
+// every model on any chart: they all share one outer ring, so charts compare directly
+const shown = () => { pies[act] = sel; return pies.length > 1 ? new Set(pies.flatMap(s => [...s])) : sel; };
 let baseK = byK[hst.baseK ?? st.baseK] ? (hst.baseK ?? st.baseK) : null;
 const folded = new Set(st.fold || []); // maker sections closed in the model list
 let sideOpen = st.side ?? (innerWidth > 800), cine = false, tucked = false; // tucked = model list hidden only while a right panel is open
@@ -199,6 +206,7 @@ function syncHash() {
     p.set('v', view);
     if (mode3d) p.set('3d', '1');
     p.set('m', [...sel].join(','));
+    if (pies.length > 1) { p.set('p', pies.map(s => [...s].join(',')).join(';')); p.set('a', act); }
     if (!showNums) p.set('n', '0');
     if (scaleAll) p.set('s', '1');
     if (xMode === 'minutes') p.set('x', 'minutes');
@@ -207,7 +215,8 @@ function syncHash() {
   } catch (e) { /* file:// or sandboxed iframe */ }
 }
 const save = () => {
-  try { localStorage.setItem(LS, JSON.stringify({ sel: [...sel], view, nums: showNums, scaleAll, xMode, mode3d, baseK, side: sideOpen || tucked, fold: [...folded],
+  pies[act] = sel;
+  try { localStorage.setItem(LS, JSON.stringify({ sel: [...sel], pies: pies.map(s => [...s]), act, view, nums: showNums, scaleAll, xMode, mode3d, baseK, side: sideOpen || tucked, fold: [...folded],
     lv: Object.fromEntries(M.filter(m => !isDef(m)).map(m => [m.key, m.li])) })); } catch (e) { /* private mode */ }
   syncHash();
 };

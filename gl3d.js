@@ -294,7 +294,7 @@ const GL3D = (() => {
   // Smooth per-model Y state so Z-order changes animate without jumping
   const layerY = new Map();
   function getSortedRadarModels() {
-    return M.filter(m => m.a.al > .01).sort((a, b) => a.avg - b.avg);
+    return M.filter(m => m.a.al > .01 && (pies.length < 2 || sel.has(m.key))).sort((a, b) => a.avg - b.avg); // 3D shows the active chart
   }
   function stepLayerHeights(dt) {
     const list = getSortedRadarModels();

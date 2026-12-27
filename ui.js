@@ -18,7 +18,7 @@ function resolveHover() {
   }
   hover = h; hoverK = h && h.m ? h.m.key : null;
   stage.classList.toggle('hot', !!h);
-  const key = h ? h.type + (h.m ? h.m.key + h.m.li : '') + (h.ti ?? '') + view + sel.size : '';
+  const key = h ? h.type + (h.m ? h.m.key + h.m.li : '') + (h.ti ?? '') + (h.pie ?? '') + view + sel.size : '';
   if (key !== tipKey) { tipKey = key; markDirty(true); if (h) { tip.innerHTML = tipHTML(h); tip.hidden = false; } else tip.hidden = true; }
   if (h) { const r = tip.getBoundingClientRect(); let x = mouse.x + 18, y = mouse.y + 18;
     if (x + r.width > W - 8) x = mouse.x - r.width - 14; if (y + r.height > H - 8) y = mouse.y - r.height - 14;
@@ -38,7 +38,7 @@ function tipHTML(h) {
   const m = h.m, base = baseK && byK[baseK] && (!m || m.key !== baseK) ? byK[baseK] : null;
   if (h.type === 'v') {
     const i = h.ti, v = m.cur[i], all = M.filter(x => x.cur[i] != null).sort((a, b) => b.cur[i] - a.cur[i]);
-    const shown = view === 'radar' ? all.filter(x => sel.has(x.key)) : [];
+    const shown = view === 'radar' ? all.filter(x => (pies[h.pie ?? act] || sel).has(x.key)) : [];
     let s = `<div class="tt">${swatch(m, 13)}${esc(nm(m))}</div><p>${esc(T[i].name)} <span class="mut">(${esc(T[i].bench)})</span></p><div class="tv">${fmt(i, v)}</div>`;
     if (base && base.cur[i] != null) s += `<p>${diffSpan(i, v, base.cur[i])} <span class="mut">vs ${esc(nm(base))} (${fmt(i, base.cur[i])})</span></p>`;
     s += `<p>${ordinal(all.indexOf(m) + 1)} of ${all.length} models with a score</p>`;
@@ -55,6 +55,7 @@ function tipHTML(h) {
 }
 function onClick() {
   const h = hover;
+  if (multi()) { const k = h && h.pie != null ? h.pie : pieAt(mouse.x, mouse.y, true); if (k !== act) setAct(k); }
   if (!h) { if (focusK) { focusK = null; markDirty(true); } return; }
   if (h.type === 'axis') return openFocus(h.ti);
   if (h.type === 'v' && view === 'radar') { focusK = focusK === h.m.key ? null : h.m.key; markDirty(true); return; }
@@ -80,7 +81,7 @@ function pickHTML(m) {
   const k = m.key, open = openK === k && m.lv.length > 1, lvl = m.lv[m.li].n;
   const settings = !open ? '' : `<div class="popen lvs"><span class="seg" role="radiogroup" aria-label="Setting for ${esc(m.name)}">${m.lv.map((l, j) => `<button type="button" class="lv" role="radio" id="lv-${k}-${j}" data-j="${j}" aria-checked="${j === m.li}" tabindex="${j === m.li ? 0 : -1}" title="${esc((D.levelNames || {})[l.n] || l.n)}: scores on ${cnt(l.s)} of ${NT} tests">${esc(ab(l.n))}</button>`).join('')}</span>${isDef(m) ? '' : `<span class="lvn">${cnt(m.cur)} of ${NT} tests at this setting</span>`}</div>`;
   return `<div class="pick${open ? ' open' : ''}${baseK === k ? ' base' : ''}" data-k="${k}" style="--mc:${m.color}"><div class="prow">
-    <button type="button" class="pname" id="p-${k}" data-open${m.lv.length > 1 ? ` aria-expanded="${open}"` : ''} title="${m.lv.length > 1 ? 'Change setting' : esc(m.name)}">${swatch(m)}${nameHTML(m)}</button>
+    <button type="button" class="pname" id="p-${k}" draggable="true" data-open${m.lv.length > 1 ? ` aria-expanded="${open}"` : ''} title="${m.lv.length > 1 ? 'Change setting' : esc(m.name)}">${swatch(m)}${nameHTML(m)}</button>
     ${starHTML(m)}${lvl ? `<span class="ltag${isDef(m) ? '' : ' low'}" title="${esc((D.levelNames || {})[lvl] || lvl)}">${esc(ab(lvl))}</span>` : ''}
     <button type="button" class="bpin" id="b-${k}" data-pin="${k}" aria-pressed="${baseK === k}" title="Use as baseline for ± differences" aria-label="Use ${esc(m.name)} as baseline">◎</button>
     <button type="button" class="rm" data-rm aria-label="Remove ${esc(m.name)} from the chart" title="Remove">✕</button></div>${settings}</div>`;
@@ -89,7 +90,8 @@ function pickHTML(m) {
 function renderTray() {
   const ms = picked(), active = PRE.findIndex(p => { const ks = p.ks(); return ks.length && ks.length === sel.size && ks.every(k => sel.has(k)); });
   const top = $('picks') ? $('picks').scrollTop : 0;
-  $('tray').innerHTML = `<div class="trayhead"><span>On chart · ${ms.length}</span>
+  const many = pies.length > 1, seg = (label, n, cur, attr) => `<div class="allfx piebar lvs"><span>${label}</span><span class="seg">${Array.from({ length: n }, (_, i) => `<button type="button" class="lv" id="${attr}-${i + 1}" data-${attr}="${i + 1}" aria-pressed="${i + 1 === cur}">${i + 1}</button>`).join('')}</span></div>`;
+  $('tray').innerHTML = `${seg('Charts', 4, pies.length, 'pies')}${many ? seg('Editing', pies.length, act + 1, 'act') : ''}<div class="trayhead"><span>On chart${many ? ' ' + (act + 1) : ''} · ${ms.length}</span>
       <select id="quick" aria-label="Quick picks"><option value="" hidden>Quick picks</option>${PRE.map((p, i) => p.ks().length ? `<option value="${i}"${i === active ? ' selected' : ''}>${esc(p.name)}</option>` : '').join('')}</select>
       <button type="button" id="clearsel">Clear</button></div>
     <div class="picks" id="picks">${ms.map(pickHTML).join('') || '<p class="none">Nothing picked. Add models from the list below.</p>'}</div>
@@ -106,7 +108,7 @@ function renderList() {
     const ks = g.ks.filter(k => q ? (byK[k].name + ' ' + g.name).toLowerCase().includes(q) : !sel.has(k));
     if (q && !ks.length) return '';
     return `<section><div class="mkh"><button type="button" class="fold" id="fold-${i}" data-fold="${i}" aria-expanded="${!shut}">${shut ? '▸' : '▾'} ${esc(g.name)}</button><em>${on ? `${on} of ${g.ks.length} on` : g.ks.length}</em><button type="button" class="mall" id="all-${i}" data-all="${i}" title="${on === g.ks.length ? 'Remove' : 'Add'} all ${esc(g.name)} models">${on === g.ks.length ? 'none' : 'all'}</button></div>${shut ? '' : ks.map(k => { const m = byK[k], s = sel.has(k);
-      return `<button type="button" class="li${s ? ' on' : ''}" id="m-${k}" data-k="${k}" data-add aria-pressed="${s}" style="--mc:${m.color}">${swatch(m)}${nameHTML(m)}${starHTML(m)}<span class="plus" aria-hidden="true">${s ? '✓' : '+'}</span></button>`; }).join('')}</section>`;
+      return `<button type="button" draggable="true" class="li${s ? ' on' : ''}" id="m-${k}" data-k="${k}" data-add aria-pressed="${s}" style="--mc:${m.color}">${swatch(m)}${nameHTML(m)}${starHTML(m)}<span class="plus" aria-hidden="true">${s ? '✓' : '+'}</span></button>`; }).join('')}</section>`;
   }).join('');
   $('groups').innerHTML = html || '<p class="none">No model matches.</p>';
 }
@@ -144,6 +146,8 @@ function initSide() {
   side.addEventListener('click', e => {
     const b = e.target.closest('button'); if (!b) return;
     const d = b.dataset, row = b.closest('[data-k]'), k = row && row.dataset.k;
+    if (d.pies) return setPies(+d.pies);
+    if (d.act) return setAct(+d.act - 1);
     if (d.pin) return setBase(d.pin);
     if (d.j != null) return setLv(byK[k], +d.j);
     if (d.every) return applyLevels(picked().map(m => [m, everyIdx(m, d.every)]));
@@ -154,6 +158,12 @@ function initSide() {
     if (d.fold != null) { const n = MAKERS[+d.fold].name; folded.has(n) ? folded.delete(n) : folded.add(n); renderList(); $(b.id).focus({ preventScroll: true }); return save(); }
     if (d.all != null) { const ks = MAKERS[+d.all].ks, full = ks.every(x => sel.has(x)); ks.forEach(x => full ? sel.delete(x) : sel.add(x)); return selChanged(true); }
   });
+  side.addEventListener('dragstart', e => { const r = e.target.closest && e.target.closest('[data-k]'); if (!r) return; e.dataTransfer.setData('text/x-model', r.dataset.k); e.dataTransfer.effectAllowed = 'copy'; });
+  const over = k => { if (dropPie !== k) { dropPie = k; markDirty(true); } };
+  stage.addEventListener('dragover', e => { if (!e.dataTransfer.types.includes('text/x-model')) return; e.preventDefault(); over(pieAt(e.clientX, e.clientY)); });
+  stage.addEventListener('dragleave', e => { if (!stage.contains(e.relatedTarget)) over(null); });
+  side.addEventListener('dragend', () => over(null));
+  stage.addEventListener('drop', e => { const k = e.dataTransfer.getData('text/x-model'); if (!byK[k]) return; e.preventDefault(); const p = pieAt(e.clientX, e.clientY); over(null); if (p !== act) setAct(p); if (!sel.has(k)) { sel.add(k); selChanged(false); } });
   side.addEventListener('change', e => { if (e.target.id !== 'quick' || e.target.value === '') return; sel = new Set(PRE[+e.target.value].ks()); selChanged(true); });
   side.addEventListener('keydown', e => {
     const v = e.target.closest('[data-j]'); if (!v) return;
@@ -174,6 +184,17 @@ function initSide() {
 }
 
 
+// which chart the list, Quick picks and Clear work on
+function setAct(k) {
+  pies[act] = sel; act = k; sel = pies[k]; openK = null;
+  syncSide(); renderTable(); if (focusTest != null) renderFocus(); save(); markDirty(true);
+}
+function setPies(n) {
+  pies[act] = sel; while (pies.length < n) pies.push(new Set()); pies.length = n;
+  act = Math.min(act, n - 1); sel = pies[act];
+  if (view === 'gallery' || view === 'cost') setView('radar');
+  syncSide(); retarget(false); fitView(true); renderTable(); save(); kick = Math.max(kick, .6); markDirty(true);
+}
 function setBase(k) {
   baseK = baseK === k ? null : (byK[k] ? k : null);
   tipKey = '';
@@ -216,12 +237,13 @@ function hud() {
     : view === 'table' ? ['All scores', 'Click column headers to sort · Click a row to toggle']
     : is3D() ? [`${n} model${n === 1 ? '' : 's'} stacked in 3D`, 'Higher layer = higher average score · Drag to rotate']
     : [`${n} model${n === 1 ? '' : 's'} on the chart`, scaleAll || n < 2 ? `Outer ring = best score of all ${all} models` : 'Outer ring = best score among the models shown'];
+  if (pies.length > 1 && view === 'radar') [a, b] = is3D() ? [`Chart ${act + 1} in 3D`, 'Pick another under Editing'] : [`${pies.length} charts`, 'Drag a model onto a chart · Click a chart to edit it'];
   if (baseK && byK[baseK]) b += ` · Baseline: ${nm(byK[baseK])}`;
   $('count').textContent = a; $('ringnote').textContent = b;
 }
 function openFocus(ti) {
   focusTest = ti; $('fx').hidden = true; $('btn-fx').setAttribute('aria-pressed', 'false'); $('focus').hidden = false; tuckSide(true); renderFocus(); kick = Math.max(kick, .6); markDirty(true);
-  requestAnimationFrame(() => { const f = fitFor('radar'), a = ANG[ti]; cam.tx = Math.cos(a) * R * .42; cam.ty = Math.sin(a) * R * .42; cam.tz = f.z * 1.45; cam.fly = true; userMoved = true; markDirty(true); });
+  requestAnimationFrame(() => { const f = fitFor('radar'), a = ANG[ti], [ox, oy] = multi() ? pieGrid().pos[act] : [0, 0]; cam.tx = ox + Math.cos(a) * R * .42; cam.ty = oy + Math.sin(a) * R * .42; cam.tz = f.z * 1.45; cam.fly = true; userMoved = true; markDirty(true); });
 }
 function closeFocus(refit = true) { if (focusTest == null) return; focusTest = null; $('focus').hidden = true; tuckSide(false); markDirty(true); if (refit) requestAnimationFrame(() => { fitView(true); markDirty(true); }); }
 // On windows too narrow for the model list, the chart and a right panel together, the model list slides away
