@@ -2,7 +2,7 @@
    AI Model Strengths — state, data validation, models & saved settings
    ===================================================================== */
 'use strict';
-const VERSION = '2.14.0';
+const VERSION = '2.15.0';
 const $ = id => document.getElementById(id);
 const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 const KNOWN_SHAPES = new Set([
@@ -111,9 +111,17 @@ function localFace(n) {
 }
 let FONT = fontStack('Inter'); // set from LOOK by applyType
 const T = DATA_OK ? D.tests : [], NT = T.length;
-const ORD = DATA_OK ? D.groups.flatMap(g => g.tests) : [], N = ORD.length, STEP = N ? TAU / N : 0;
-const ANG = []; ORD.forEach((ti, j) => { ANG[ti] = -Math.PI / 2 + j * STEP; });
-const SEC = DATA_OK ? D.groups.map(g => [ANG[g.tests[0]] - STEP / 2, ANG[g.tests[g.tests.length - 1]] + STEP / 2]) : [];
+// The pie's slices: every test except the ones in the pie bin (off, kept by name so a data update can't shift them).
+const off = new Set();
+let GR = [], ORD = [], N = 0, STEP = 0, SEC = [];
+const ANG = [], SPOKE = []; // by test index: its angle, and its place around the pie
+function layout() {
+  GR = DATA_OK ? D.groups.map(g => ({ name: g.name, tests: g.tests.filter(i => !off.has(T[i].name)) })).filter(g => g.tests.length) : [];
+  ORD = GR.flatMap(g => g.tests); N = ORD.length; STEP = N ? TAU / N : 0;
+  ANG.length = SPOKE.length = 0; ORD.forEach((ti, j) => { ANG[ti] = -Math.PI / 2 + j * STEP; SPOKE[ti] = j; });
+  SEC = GR.map(g => [ANG[g.tests[0]] - STEP / 2, ANG[g.tests[g.tests.length - 1]] + STEP / 2]);
+}
+layout();
 // Radius for a score (0-100 of best): the inner half is squeezed so differences near the top stand out.
 const Z = v => clamp(v <= 50 ? 0.2 * v / 50 : 0.2 + 0.8 * (v - 50) / 50, 0, 1.02);
 const fmt = (i, v) => v == null ? '–' : T[i].format === 'pct' ? v.toFixed(1) + '%' : T[i].format === 'netpct' ? Math.round(v) + '%' : Math.round(v).toLocaleString('en-US');
@@ -148,9 +156,9 @@ function stats() {
   if (!DATA_OK) return;
   gmax = T.map((_, i) => { let b = -Infinity; M.forEach(m => { const v = m.cur[i]; if (v != null && v > b) b = v; }); return b; });
   M.forEach(m => {
-    m.lead = T.reduce((n, _, i) => n + (m.cur[i] != null && m.cur[i] === gmax[i] ? 1 : 0), 0);
-    m.avg = mean(T.map((_, i) => grel(m, i)).filter(x => !isNaN(x))) || 0;
-    const gs = D.groups.map(g => mean(g.tests.map(i => grel(m, i)).filter(x => !isNaN(x))));
+    m.lead = ORD.reduce((n, i) => n + (m.cur[i] != null && m.cur[i] === gmax[i] ? 1 : 0), 0);
+    m.avg = mean(ORD.map(i => grel(m, i)).filter(x => !isNaN(x))) || 0;
+    const gs = GR.map(g => mean(g.tests.map(i => grel(m, i)).filter(x => !isNaN(x))));
     const ok = gs.filter(x => !isNaN(x));
     m.best = gs.indexOf(Math.max(...ok)); m.worst = gs.indexOf(Math.min(...ok));
   });
@@ -199,6 +207,9 @@ const folded = new Set(st.fold || []); // maker sections closed in the model lis
 let sideOpen = st.side ?? (innerWidth > 800), cine = false, tucked = false; // tucked = model list hidden only while a right panel is open
 const is3D = () => mode3d && !!gl && (view === 'radar' || view === 'cost');
 if (DATA_OK && st.lv) for (const k in st.lv) { const m = byK[k], j = st.lv[k]; if (m && j >= 0 && j < m.lv.length) { m.li = j; m.cur = m.lv[j].s; } }
+(st.off || []).forEach(n => { if (T.some(t => t.name === n)) off.add(n); });
+layout();
+if (N < 3) { off.clear(); layout(); }
 stats();
 function syncHash() {
   try {
@@ -216,7 +227,7 @@ function syncHash() {
 }
 const save = () => {
   pies[act] = sel;
-  try { localStorage.setItem(LS, JSON.stringify({ sel: [...sel], pies: pies.map(s => [...s]), act, view, nums: showNums, scaleAll, xMode, mode3d, baseK, side: sideOpen || tucked, fold: [...folded],
+  try { localStorage.setItem(LS, JSON.stringify({ sel: [...sel], pies: pies.map(s => [...s]), act, view, nums: showNums, scaleAll, xMode, mode3d, baseK, off: [...off], side: sideOpen || tucked, fold: [...folded],
     lv: Object.fromEntries(M.filter(m => !isDef(m)).map(m => [m.key, m.li])) })); } catch (e) { /* private mode */ }
   syncHash();
 };

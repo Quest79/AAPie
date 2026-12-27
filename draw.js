@@ -112,7 +112,7 @@ function retarget(stagger) {
   const on = shown(), ref = refMax(), g = view === 'gallery' ? galGrid() : null, global = view === 'gallery' || view === 'cost';
   ORDER.forEach((m, j) => {
     const t = { r: new Float32Array(NT), has: new Uint8Array(NT), x: 0, y: 0, s: 1, al: 0, mk: 1 };
-    for (let i = 0; i < NT; i++) { const v = m.cur[i]; if (v == null) continue; t.has[i] = 1; t.r[i] = Z(global ? grel(m, i) : relTo(ref[i], v, i)); }
+    for (let i = 0; i < NT; i++) { const v = m.cur[i]; if (v == null || SPOKE[i] === undefined) continue; t.has[i] = 1; t.r[i] = Z(global ? grel(m, i) : relTo(ref[i], v, i)); }
     if (view === 'gallery') { [t.x, t.y] = g.pos[j]; t.al = 1; }
     else if (view === 'cost') { [t.x, t.y] = costPos(m); t.s = .16; t.al = 1; t.mk = 0; }
     else t.al = on.has(m.key) ? 1 : 0;
@@ -211,7 +211,7 @@ function drawFrame(wx, wy, s, al, full) {
   const [sx, sy] = S(wx, wy), Rs = R * s * cam.z * introE, k = Rs / R;
   if (Rs < 2 || sx + Rs * 1.5 < 0 || sx - Rs * 1.5 > W || sy + Rs * 1.5 < 0 || sy - Rs * 1.5 > H) return;
   SEC.forEach((sec, j) => {
-    const a0 = sec[0] + .02, a1 = sec[1] - .02, hot = full && focusTest != null && D.groups[j].tests.includes(focusTest);
+    const a0 = sec[0] + .02, a1 = sec[1] - .02, hot = full && focusTest != null && GR[j].tests.includes(focusTest);
     ctx.beginPath(); ctx.arc(sx, sy, B2 * k, a0, a1); ctx.arc(sx, sy, B1 * k, a1, a0, true); ctx.closePath();
     ctx.fillStyle = `rgba(150,170,225,${(hot ? .17 : .075) * al})`; ctx.fill();
     ctx.beginPath(); ctx.arc(sx, sy, B2 * k, a0, a1); ctx.strokeStyle = `rgba(160,200,255,${(hot ? .6 : .24) * al})`; ctx.lineWidth = 1; ctx.stroke();
@@ -469,7 +469,7 @@ function axisLabels(sx, sy, Rs, al, interactive, compact) {
   }
   const band = (B2 - B1) * k;
   if (band >= 12) { u.font = `600 ${fpx(Math.min(13.5, band * .55).toFixed(1))} ${FONT}`;
-    SEC.forEach((sec, j) => { const mid = (sec[0] + sec[1]) / 2; arcText(D.groups[j].name, sx, sy, (B1 + B2) / 2 * k, mid, Math.sin(mid) > .3, al, sec[1] - sec[0]); }); }
+    SEC.forEach((sec, j) => { const mid = (sec[0] + sec[1]) / 2; arcText(GR[j].name, sx, sy, (B1 + B2) / 2 * k, mid, Math.sin(mid) > .3, al, sec[1] - sec[0]); }); }
 }
 let labA = new Map(), labN = new Map(), dtG = 0;
 function scoreLabels(sx, sy, Rs, list, al, fid) {
@@ -529,7 +529,7 @@ function drawUI() {
   }
   if (vw.gallery > .02) {
     const g = galGrid(), cellW = g.SX * cam.z - 10, Fc0 = `400 ${fpx(R * cam.z >= 60 ? 12 : 11)} ${FONT}`;
-    const capsFit = ORDER.every(m => tw(Fc0, 'Strongest: ' + D.groups[m.best].name) <= cellW && tw(Fc0, 'Weakest: ' + D.groups[m.worst].name) <= cellW); // all or none, so the grid looks even
+    const capsFit = ORDER.every(m => tw(Fc0, 'Strongest: ' + GR[m.best].name) <= cellW && tw(Fc0, 'Weakest: ' + GR[m.worst].name) <= cellW); // all or none, so the grid looks even
     let near = null, nd = Infinity; // the shape nearest the middle of the screen gets full labels once it is big enough
     ORDER.forEach(m => { const [sx, sy] = S(m.a.x, m.a.y), d = (sx - vcx) ** 2 + (sy - vcy) ** 2; if (d < nd) { nd = d; near = m; } });
     ORDER.forEach(m => {
@@ -539,7 +539,7 @@ function drawUI() {
       const name = fitText(Fn, nm(m), Math.max(40, cellW - 16)), w = tw(Fn, name), top = sy - ro - (detail ? 64 * LOOK.size : 9);
       say(name, sx + 8, top, Fn, '#f4f3ef', al, 'center');
       drawMark(u, m.shape, sx - w / 2 - 2, top - 4.5, 1, m.color, al);
-      const c1 = 'Strongest: ' + D.groups[m.best].name, c2 = 'Weakest: ' + D.groups[m.worst].name;
+      const c1 = 'Strongest: ' + GR[m.best].name, c2 = 'Weakest: ' + GR[m.worst].name;
       if (capsFit || detail) { const bot = sy + ro + (detail ? 66 : 16) * LOOK.size;
         say(c1, sx, bot, Fc, '#c9c8bf', al, 'center'); say(c2, sx, bot + (big ? 16 : 14) * LOOK.size, Fc, '#a3a29c', al, 'center'); }
       if (detail) { axisLabels(sx, sy, Rs, al, false); scoreLabels(sx, sy, Rs, [m], al, 'g'); }

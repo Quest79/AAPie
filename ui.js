@@ -50,7 +50,7 @@ function tipHTML(h) {
   if (h.type === 'axis') return `<div class="tt">${esc(T[h.ti].name)}</div><p class="mut">${esc(T[h.ti].bench)}</p><p>Click to rank all ${M.length} models on this test</p>`;
   const lead = m.lead ? `<p>Top score on ${m.lead} test${m.lead > 1 ? 's' : ''}</p>` : '';
   const bAvg = base ? `<p><span class="${m.avg >= base.avg ? 'dpos' : 'dneg'}">${m.avg >= base.avg ? '+' : '−'}${Math.abs(m.avg - base.avg).toFixed(1)}</span> <span class="mut">avg vs ${esc(nm(base))}</span></p>` : '';
-  if (h.type === 'mini') return `<div class="tt">${swatch(m, 13)}${esc(nm(m))}</div><p>Strongest: ${esc(D.groups[m.best].name)}</p><p>Weakest: ${esc(D.groups[m.worst].name)}</p>${bAvg}${lead}<p class="mut">${costLine(m)}</p><p class="mut">Click to show it alone on the radar</p>`;
+  if (h.type === 'mini') return `<div class="tt">${swatch(m, 13)}${esc(nm(m))}</div><p>Strongest: ${esc(GR[m.best].name)}</p><p>Weakest: ${esc(GR[m.worst].name)}</p>${bAvg}${lead}<p class="mut">${costLine(m)}</p><p class="mut">Click to show it alone on the radar</p>`;
   return `<div class="tt">${swatch(m, 13)}${esc(nm(m))}</div><div class="tv">${m.avg.toFixed(0)}</div><p class="mut">average score (best model on each test = 100)</p>${bAvg}<p>${costLine(m)}</p>${lead}<p class="mut">Click to show it alone on the radar</p>`;
 }
 function onClick() {
@@ -91,7 +91,8 @@ function renderTray() {
   const ms = picked(), active = PRE.findIndex(p => { const ks = p.ks(); return ks.length && ks.length === sel.size && ks.every(k => sel.has(k)); });
   const top = $('picks') ? $('picks').scrollTop : 0;
   const many = pies.length > 1, seg = (label, n, cur, attr) => `<div class="allfx piebar lvs"><span>${label}</span><span class="seg">${Array.from({ length: n }, (_, i) => `<button type="button" class="lv" id="${attr}-${i + 1}" data-${attr}="${i + 1}" aria-pressed="${i + 1 === cur}">${i + 1}</button>`).join('')}</span></div>`;
-  $('tray').innerHTML = `${seg('Charts', 4, pies.length, 'pies')}${many ? seg('Editing', pies.length, act + 1, 'act') : ''}<div class="trayhead"><span>On chart${many ? ' ' + (act + 1) : ''} · ${ms.length}</span>
+  const bin = off.size ? `<div class="piebin"><div class="trayhead"><span>Pie bin · ${off.size}</span><button type="button" data-back="all">All back</button></div>${T.map((t, i) => off.has(t.name) ? `<button type="button" class="lv" id="back-${i}" data-back="${i}" title="Put back on the pie">${esc(t.name)} ↩</button>` : '').join('')}</div>` : '';
+  $('tray').innerHTML = `${seg('Charts', 4, pies.length, 'pies')}${many ? seg('Editing', pies.length, act + 1, 'act') : ''}${bin}<div class="trayhead"><span>On chart${many ? ' ' + (act + 1) : ''} · ${ms.length}</span>
       <select id="quick" aria-label="Quick picks"><option value="" hidden>Quick picks</option>${PRE.map((p, i) => p.ks().length ? `<option value="${i}"${i === active ? ' selected' : ''}>${esc(p.name)}</option>` : '').join('')}</select>
       <button type="button" id="clearsel">Clear</button></div>
     <div class="picks" id="picks">${ms.map(pickHTML).join('') || '<p class="none">Nothing picked. Add models from the list below.</p>'}</div>
@@ -146,6 +147,7 @@ function initSide() {
   side.addEventListener('click', e => {
     const b = e.target.closest('button'); if (!b) return;
     const d = b.dataset, row = b.closest('[data-k]'), k = row && row.dataset.k;
+    if (d.back != null) return setSections(T.map((t, i) => i).filter(i => d.back === 'all' ? off.has(T[i].name) : i === +d.back), false);
     if (d.pies) return setPies(+d.pies);
     if (d.act) return setAct(+d.act - 1);
     if (d.pin) return setBase(d.pin);
@@ -184,6 +186,33 @@ function initSide() {
 }
 
 
+/* ---------------- pie sections: right-click to bin them ---------------- */
+function setSections(ids, gone) {
+  if (gone && ORD.filter(i => !ids.includes(i)).length < 3) return; // a pie needs three slices
+  ids.forEach(i => gone ? off.add(T[i].name) : off.delete(T[i].name));
+  layout(); stats(); tipKey = '';
+  if (focusTest != null && off.has(T[focusTest].name)) closeFocus();
+  syncSide(); retarget(false); renderTable(); save(); kick = Math.max(kick, .6); markDirty(true);
+}
+// the test under the pointer: its name label, or its slice of a flat pie
+function sectionAt(x, y) {
+  for (const r of hitAx) if (x >= r.x0 && x <= r.x1 && y >= r.y0 && y <= r.y1) return r.ti;
+  if (view !== 'radar' || is3D()) return null;
+  for (const [ox, oy] of multi() ? pieGrid().pos : [[0, 0]]) {
+    const [sx, sy] = S(ox, oy), dx = x - sx, dy = y - sy;
+    if (Math.hypot(dx, dy) <= B2 * cam.z) return ORD[(Math.round((Math.atan2(dy, dx) + Math.PI / 2) / STEP) + N * 2) % N];
+  }
+  return null;
+}
+const closeMenu = () => { $('secmenu').hidden = true; };
+function openMenu(x, y, ti) {
+  const g = GR.find(q => q.tests.includes(ti)), el = $('secmenu'), can = k => N - k >= 3;
+  const item = (label, ids) => `<button type="button" data-off="${ids.join(',')}"${can(ids.length) ? '' : ' disabled title="A pie needs at least three sections"'}>${esc(label)}</button>`;
+  el.innerHTML = item(`Remove ${T[ti].name}`, [ti]) + (g.tests.length > 1 ? item(`Remove all of ${g.name}`, g.tests) : '');
+  el.hidden = false; tip.hidden = true;
+  el.style.left = Math.max(8, Math.min(x, W - el.offsetWidth - 8)) + 'px'; el.style.top = Math.max(8, Math.min(y, H - el.offsetHeight - 8)) + 'px';
+}
+
 // which chart the list, Quick picks and Clear work on
 function setAct(k) {
   pies[act] = sel; act = k; sel = pies[k]; openK = null;
@@ -211,7 +240,7 @@ function setSwitch(id, on) { $(id).setAttribute('aria-pressed', String(on)); }
 function updateHint() {
   $('hint').textContent = is3D()
     ? 'Drag to orbit · Right-drag to pan · Scroll to zoom · V for 2D · R to reset'
-    : 'Drag to move · Scroll or pinch to zoom · Click a test name to rank it · Double-click to zoom in';
+    : 'Drag to move · Scroll or pinch to zoom · Click a test name to rank it · Right-click a section to remove it';
 }
 function set3D(on) {
   if (!gl) on = false;
@@ -359,7 +388,7 @@ function renderTable() {
   }
   const sCls = c => tableSort.col === c ? ' class="sorted"' : '';
   const sArr = c => tableSort.col === c ? (tableSort.dir > 0 ? ' ▲' : ' ▼') : '';
-  const head1 = D.groups.map(g => `<th colspan="${g.tests.length}">${esc(g.name)}</th>`).join('');
+  const head1 = GR.map(g => `<th colspan="${g.tests.length}">${esc(g.name)}</th>`).join('');
   const head2 = ORD.map(i => `<th data-sort="t:${i}"${sCls('t:' + i)}>${esc(T[i].name)}${sArr('t:' + i)}<small>${esc(T[i].bench)}</small></th>`).join('');
   $('table').innerHTML = `<table><thead><tr><th></th><th></th>${head1}<th colspan="2">Per test task</th></tr><tr><th data-sort="name"${sCls('name')}>Model${sArr('name')}</th><th data-sort="avg"${sCls('avg')}>Avg${sArr('avg')}</th>${head2}<th data-sort="cost"${sCls('cost')}>Cost${sArr('cost')}</th><th data-sort="minutes"${sCls('minutes')}>Time${sArr('minutes')}</th></tr></thead><tbody>` +
     rows.map(m => {
@@ -383,7 +412,15 @@ function retype() {
   if (document.fonts) document.fonts.load(`16px ${FONT}`).then(() => { wCache.clear(); legLayoutKey = ''; markDirty(true); }, () => {});
 }
 function initUI() {
-  stage.addEventListener('contextmenu', e => { if (is3D()) e.preventDefault(); });
+  stage.addEventListener('contextmenu', e => {
+    e.preventDefault(); closeMenu();
+    if (moved > 4 || (view !== 'radar' && view !== 'gallery')) return; // a right-drag pans
+    const ti = sectionAt(e.clientX, e.clientY); if (ti != null) openMenu(e.clientX, e.clientY, ti);
+  });
+  $('secmenu').addEventListener('click', e => { const b = e.target.closest('[data-off]'); if (!b) return; closeMenu(); setSections(b.dataset.off.split(',').map(Number), true); });
+  addEventListener('pointerdown', e => { if (!e.target.closest('#secmenu')) closeMenu(); }, true);
+  addEventListener('keydown', e => { if (e.key === 'Escape') closeMenu(); });
+  stage.addEventListener('wheel', closeMenu, { passive: true });
   stage.addEventListener('pointerdown', e => {
     markDirty(true);
     stage.setPointerCapture(e.pointerId); ptrs.set(e.pointerId, { x: e.clientX, y: e.clientY });
@@ -497,7 +534,7 @@ function initUI() {
   $('help').innerHTML = `<button class="x" type="button" aria-label="Close" data-close>×</button><h2>Keys and controls</h2><dl>
 <dt>Drag</dt><dd>Move around (2D) or orbit (3D)</dd><dt>Right-drag</dt><dd>Pan in 3D mode (or Shift + drag)</dd><dt>Scroll / pinch</dt><dd>Zoom in and out (more numbers appear as you zoom in)</dd>
 <dt>Double-click</dt><dd>Zoom in (2D) or reset orbit (3D)</dd><dt>Click a point</dt><dd>Highlight that model (click again to clear)</dd>
-<dt>Click a test name</dt><dd>Rank all ${M.length} models on that test</dd>
+<dt>Click a test name</dt><dd>Rank all ${M.length} models on that test</dd><dt>Right-click a section</dt><dd>Move it to the pie bin, above the chart list</dd>
 <dt><kbd>1</kbd> <kbd>2</kbd> <kbd>3</kbd> <kbd>4</kbd></dt><dd>Radar · Shapes · Cost · Table</dd>
 <dt><kbd>V</kbd></dt><dd>Toggle 2D / 3D mode (Radar &amp; Cost)</dd>
 <dt><kbd>R</kbd></dt><dd>Reset the view</dd><dt><kbd>N</kbd></dt><dd>Numbers on or off</dd><dt><kbd>E</kbd></dt><dd>Settings panel</dd>

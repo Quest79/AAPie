@@ -325,7 +325,7 @@ const GL3D = (() => {
     });
     // Outer band rim
     SEC.forEach((sec, j) => {
-      const a0 = sec[0] + .02, a1 = sec[1] - .02, hot = focusTest != null && D.groups[j].tests.includes(focusTest);
+      const a0 = sec[0] + .02, a1 = sec[1] - .02, hot = focusTest != null && GR[j].tests.includes(focusTest);
       const segs = 12, al = hot ? .7 : .28;
       for (let i = 0; i < segs; i++) {
         const t0 = lerp(a0, a1, i / segs), t1 = lerp(a0, a1, (i + 1) / segs);

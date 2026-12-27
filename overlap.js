@@ -298,7 +298,6 @@ function overlapProg(key) {
   }
   return e;
 }
-const SPOKE = []; ORD.forEach((ti, j) => { SPOKE[ti] = j; });
 // does the outline go all the way round the centre? Not if it skips half the spokes or more
 const goesRound = m => m.pts.every((p, i) => ((SPOKE[m.pts[(i + 1) % m.pts.length][2]] - SPOKE[p[2]] + N) % N) * 2 < N);
 // for every sector between two spokes: the ends of the outline edge that crosses it (edges skip spokes without a score)

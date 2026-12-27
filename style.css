@@ -67,6 +67,13 @@ h1{font-size:calc(17px * var(--fs));line-height:1.2;letter-spacing:-.01em;font-w
 .allfx{display:flex;align-items:center;gap:8px;border-top:1px solid var(--line2);margin-top:3px;padding:6px 2px 0;font-size:calc(12px * var(--fs));color:var(--muted)}
 .allfx>span:first-child{white-space:nowrap}
 .piebar{border-top:0;margin:0 0 4px;padding:0 2px}
+.piebin{margin:2px 0 6px;padding:0 2px 6px;border-bottom:1px solid var(--line2)}
+.piebin .lv{margin:0 4px 4px 0}
+#secmenu{position:fixed;z-index:20;padding:4px;display:flex;flex-direction:column;border-radius:10px}
+#secmenu[hidden]{display:none}
+#secmenu button{font:inherit;font-size:calc(13px * var(--fs));text-align:left;color:var(--ink);background:none;border:0;border-radius:7px;padding:7px 12px;cursor:pointer}
+#secmenu button:hover:enabled{background:rgba(255,255,255,.1)}
+#secmenu button:disabled{opacity:.4;cursor:default}
 .piebar>span:first-child{width:4.5em}
 .allfx .seg{display:flex;flex:1}
 .allfx .lv[aria-pressed=true]{background:rgba(255,255,255,.17);color:var(--ink);font-weight:600}
