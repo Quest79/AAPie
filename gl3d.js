@@ -501,7 +501,7 @@ const GL3D = (() => {
         drawMark(u, m.shape, sx, sy, .95 + m.hl * .35, m.color, al);
         if (m.a.al > .5) hitV.push({ x: sx, y: sy, m, ti });
         if (showNums && (m.hl > .2 || vis.length <= 2)) {
-          say(fmt(ti, m.cur[ti]), sx, sy - 8, Fnum, '#f4f3ef', al, 'center');
+          say(fmt(ti, m.cur[ti]), sx, sy - 8, Fnum, m.color, al, 'center');
         }
       }
       // Model name badge near the center mast at its layer height

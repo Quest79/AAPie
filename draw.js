@@ -318,7 +318,7 @@ function legendLayout(list) {
   const y0 = Math.max(vp.t + 4, hr && hr.height && hr.left < x0 + 260 ? hr.bottom + 10 : 0);
   const lk = list.map(m => m.key + m.li).join() + '|' + [W, H, Math.round(vp.l), Math.round(vp.r), Math.round(y0), Math.round(vp.b), is3D(), FONT, LOOK.size].join();
   if (lk === legLayoutKey) return legLayout;
-  const maxW = vp.r - 14 - x0, maxH = vp.b - 10 - y0, PAD = 10, GAP = 16, n = list.length;
+  const maxW = vp.r - 14 - x0, maxH = vp.b - 10 - y0, BIG = vp.r - vp.l > 900 ? 2 : 1, PAD = 10 * BIG, GAP = 16 * BIG, n = list.length;
   // the area to keep clear: the radar ring plus its spoke labels at the default framing (fixed, so the legend never moves with the camera)
   const cx = (vp.l + vp.r) / 2, cy = (vp.t + vp.b) / 2;
   let rad, boxes = [];
@@ -332,8 +332,8 @@ function legendLayout(list) {
   const hit = (x, y) => Math.hypot(x - cx, y - cy) < rad || boxes.some(b => x >= b[0] && x <= b[2] && y >= b[1] && y <= b[3]);
   const cover = (y, w, h) => { let k = 0; for (let i = 0; i < 12; i++) for (let j = 0; j < 12; j++) if (hit(x0 + (i + .5) * w / 12, y + (j + .5) * h / 12)) k++; return k / 144; };
   const cands = [];
-  for (const fs of [12.5, 11.5, 10.5, 9.5].map(n => n * LOOK.size)) {
-    const FN = `500 ${fs}px ${FONT}`, FL = `500 ${fs - 1.5}px ${FONT}`, rh = Math.round(fs * 1.55), mw = Math.round(fs * 1.4);
+  for (const fs of [12.5, 11.5, 10.5, 9.5].map(n => n * BIG * LOOK.size)) {
+    const FN = `500 ${fs}px ${FONT}`, FL = `500 ${fs * .88}px ${FONT}`, rh = Math.round(fs * 1.55), mw = Math.round(fs * 1.4);
     const ws = list.map(m => mw + tw(FN, m.name) + (lvName(m) ? 6 + tw(FL, lvName(m)) : 0));
     for (let cols = 1; cols <= n; cols++) {
       const rows = Math.ceil(n / cols); if (rows * rh + PAD * 2 > maxH || Math.ceil(n / rows) !== cols) continue;
@@ -348,7 +348,7 @@ function legendLayout(list) {
       if (rows === 1) break;
     }
   }
-  cands.sort((a, b) => a.score - b.score || a.low - b.low || b.fs - a.fs || a.cols - b.cols);
+  cands.sort((a, b) => (BIG > 1 ? b.fs - a.fs : 0) || a.score - b.score || a.low - b.low || b.fs - a.fs || a.cols - b.cols);
   let L = cands[0];
   if (!L) { // tiny window: smallest font, as many rows as fit, names cut to the column width
     const fs = 10.5 * LOOK.size, rh = Math.round(fs * 1.55), rows = Math.max(1, Math.floor((maxH - PAD * 2) / rh)), cols = Math.ceil(n / rows);
@@ -454,7 +454,7 @@ function scoreLabels(sx, sy, Rs, list, al, fid) {
       let align, x, y; if (nx > .3) { align = 'left'; x = ax + 2; y = ay + fs * .36; } else if (nx < -.3) { align = 'right'; x = ax - 2; y = ay + fs * .36; } else { align = 'center'; x = ax; y = ny > 0 ? ay + fs : ay - 3; }
       const A = al * na * o.m.dim;
       u.globalAlpha = A; u.beginPath(); u.moveTo(px, py); u.lineTo(ax, ay); u.strokeStyle = rgba(o.m.rgb, 1); u.lineWidth = 1.2; u.stroke(); u.globalAlpha = 1;
-      say(fmt(ti, o.m.cur[ti]), x, y, F, '#f4f3ef', A, align);
+      say(fmt(ti, o.m.cur[ti]), x, y, F, o.m.color, A, align);
     });
   }
 }
