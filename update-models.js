@@ -825,13 +825,13 @@ async function main() {
   // Keep test #3 label aligned with Terminal-Bench 4.1 (with 4.0 fallback for older models)
   if (data.tests[3]) {
     data.tests[3].bench = 'Terminal-Bench 4.1';
-    data.tests[3].about = 'Uses Terminal-Bench 4.1 where published, falling back to 4.0 for older models without a 4.1 score.';
+    data.tests[3].about = 'Jobs done by typing commands in a terminal. Score = share that pass all tests. Older models use version 4.0.';
   }
 
   // Keep test #12 label aligned with AA-3D v2
   if (data.tests[12]) {
     data.tests[12].bench = 'AA-3D v2';
-    data.tests[12].about = 'Artificial Analysis AA-3D v2: Interactive 3D Experience Benchmark (Elo).';
+    data.tests[12].about = 'Interactive 3D scenes and games, judged head-to-head. A rating, not a percent: higher is picked more often.';
   }
 
   // 3. Update subtitle model count + month/year + updatedAt

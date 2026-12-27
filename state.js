@@ -2,7 +2,7 @@
    AI Model Strengths — state, data validation, models & saved settings
    ===================================================================== */
 'use strict';
-const VERSION = '2.16.0';
+const VERSION = '2.17.0';
 const $ = id => document.getElementById(id);
 const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 const KNOWN_SHAPES = new Set([

@@ -40,6 +40,7 @@ function tipHTML(h) {
     const i = h.ti, v = m.cur[i], all = M.filter(x => x.cur[i] != null).sort((a, b) => b.cur[i] - a.cur[i]);
     const shown = view === 'radar' ? all.filter(x => (pies[h.pie ?? act] || sel).has(x.key)) : [];
     let s = `<div class="tt">${swatch(m, 13)}${esc(nm(m))}</div><p>${esc(T[i].name)} <span class="mut">(${esc(T[i].bench)})</span></p><div class="tv">${fmt(i, v)}</div>`;
+    if (T[i].about) s += `<p class="mut">${esc(T[i].about)}</p>`;
     if (base && base.cur[i] != null) s += `<p>${diffSpan(i, v, base.cur[i])} <span class="mut">vs ${esc(nm(base))} (${fmt(i, base.cur[i])})</span></p>`;
     s += `<p>${ordinal(all.indexOf(m) + 1)} of ${all.length} models with a score</p>`;
     if (shown.length > 1) s += `<p class="mut">${ordinal(shown.indexOf(m) + 1)} of the ${shown.length} on the chart</p>`;
@@ -47,7 +48,7 @@ function tipHTML(h) {
     if (view === 'gallery') s += '<p class="mut">Click to show it alone on the radar</p>';
     return s;
   }
-  if (h.type === 'axis') return `<div class="tt">${esc(T[h.ti].name)}</div><p class="mut">${esc(T[h.ti].bench)}</p><p>Click to rank all ${M.length} models on this test</p>`;
+  if (h.type === 'axis') return `<div class="tt">${esc(T[h.ti].name)}</div><p class="mut">${esc(T[h.ti].bench)}</p>${T[h.ti].about ? `<p>${esc(T[h.ti].about)}</p>` : ''}<p class="mut">Click to rank all ${M.length} models on this test</p>`;
   const lead = m.lead ? `<p>Top score on ${m.lead} test${m.lead > 1 ? 's' : ''}</p>` : '';
   const bAvg = base ? `<p><span class="${m.avg >= base.avg ? 'dpos' : 'dneg'}">${m.avg >= base.avg ? '+' : '−'}${Math.abs(m.avg - base.avg).toFixed(1)}</span> <span class="mut">avg vs ${esc(nm(base))}</span></p>` : '';
   if (h.type === 'mini') return `<div class="tt">${swatch(m, 13)}${esc(nm(m))}</div><p>Strongest: ${esc(GR[m.best].name)}</p><p>Weakest: ${esc(GR[m.worst].name)}</p>${bAvg}${lead}<p class="mut">${costLine(m)}</p><p class="mut">Click to show it alone on the radar</p>`;
