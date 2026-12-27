@@ -287,8 +287,10 @@ function extractAAScores(entry) {
     /* 8  Vals Finance Index */     null,
     /* 9  Vals Tax Agent Bench */   null,
     /* 10 Vals Legal Index */       null,
-    /* 11 AA-Omniscience */         round0(entry.omniscience),
+    /* 11 Omniscience accuracy */   pct(s['omniscience-accuracy']),
     /* 12 AA-3D */                  round0(s['aa-3d']),
+    /* 13 Omniscience no-halluc. */ pct(s['omniscience-non-hallucination']),
+    /* 14 FrontierPhysics */        pct(s['frontierphysics']),
   ];
 }
 
@@ -380,7 +382,7 @@ function findValsScore(valsRows, slug, modelName) {
 function mergeScores(oldScores, newScores) {
   const out = [];
   let changed = 0;
-  for (let i = 0; i < 13; i++) {
+  for (let i = 0; i < 15; i++) {
     const ov = oldScores ? oldScores[i] : null;
     const nv = newScores ? newScores[i] : null;
     // Use fresh non-null value when available; otherwise preserve existing value
@@ -470,8 +472,8 @@ function serializeDataJs(data) {
    Auto-updated by update-models.js from Artificial Analysis & Vals AI.
 
    HOW SCORES ARE WRITTEN
-   Every score list has 13 numbers, one per test, in the order of \`tests\`
-   below (0 = Tough exam questions ... 12 = 3D scene building).
+   Every score list has 15 numbers, one per test, in the order of \`tests\`
+   below (0 = Tough exam questions ... 14 = Frontier physics).
    Write  _  for "no published score". Percent tests are written without
    the % sign (67.9 means 67.9%). Ratings are written without commas.
    ===================================================================== */

@@ -1,8 +1,8 @@
 # AI Model Strengths — interactive chart
 
-A moving, zoomable, rotatable 2D/3D radar and cost chart of 37 AI models on 13 independent tests, with glow, colour fringing (chromatic aberration) and other shader effects. Runs in any modern browser; nothing to install.
+A moving, zoomable, rotatable 2D/3D radar and cost chart of 37 AI models on 15 independent tests, with glow, colour fringing (chromatic aberration) and other shader effects. Runs in any modern browser; nothing to install.
 
-![Radar view comparing three models across 13 tests](images/radar.jpg)
+![Radar view comparing three models across 15 tests](images/radar.jpg)
 
 | 3D | Cost | Shapes |
 |---|---|---|
@@ -38,7 +38,7 @@ Everything the chart shows lives in `data.js`:
 | `makers` | Headings in the model list |
 | `presets` | The Quick picks menu (`'LEADERS'` = every model that tops at least one test, `'ALL'`, or a list of model keys) |
 | `startWith` | Models ticked the first time the app opens |
-| `models` | One entry per model: `key`, `name`, `color`, `shape`, `level`, `scores` (13 numbers), optional `levels` (lower settings), `cost`, `minutes` |
+| `models` | One entry per model: `key`, `name`, `color`, `shape`, `level`, `scores` (15 numbers), optional `levels` (lower settings), `cost`, `minutes` |
 | `sources` | Links listed under "Sources" |
 | `look` | Starting values for the effects (0 = off) |
 
