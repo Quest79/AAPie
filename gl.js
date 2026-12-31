@@ -42,7 +42,7 @@ uniform sampler2D uChart, uB1, uB2, uNebTex, uFx;
 uniform vec2 uRes, uPar, uMotion;
 uniform vec3 uOrigin, uTint;
 uniform vec4 uSweep;
-uniform float uTime, uN, uBloom, uCA, uGrain, uScan, uVig, uNeb, uGrid, uStars, uSweepAmt, uPolar, uKick, uFxAmt;
+uniform float uTime, uN, uBloom, uCA, uGrain, uScan, uVig, uNeb, uGrid, uStars, uSweepAmt, uPolar, uKick, uFxAmt, uA0;
 float h21(vec2 p){ p = fract(p*vec2(123.34,456.21)); p += dot(p,p+45.32); return fract(p.x*p.y); }
 vec3 background(vec2 fc){
   vec2 q = fc/uRes.y;
@@ -61,7 +61,7 @@ vec3 background(vec2 fc){
   }
   vec2 w = (fc - uOrigin.xy)/uOrigin.z; float rr = length(w), pw = 1./uOrigin.z;
   float ring = abs(fract(rr/100.+.5)-.5)*100.;
-  float a = atan(w.y,w.x) + 1.5707963, st = 6.2831853/uN;
+  float a = atan(w.y,w.x) - uA0, st = 6.2831853/uN;
   float da = abs(fract(a/st+.5)-.5)*st;
   float lines = (1.-smoothstep(0.,pw*1.3,ring))*.5 + (1.-smoothstep(0.,pw*1.3,da*rr))*.35;
   col += vec3(.35,.55,.95) * lines * smoothstep(232.,270.,rr) * exp(-rr/1500.) * uGrid * uPolar * .55;
@@ -213,7 +213,7 @@ function renderGL(uploadChart = true, srcTex = null, fxOn = false) {
   tint = tint.map((c, i) => { const n = lerp(c, tg[i], .03); tDiff += Math.abs(n - tg[i]); return n; });
   tintSettled = tDiff < 1e-3;
   const [ox, oy] = S(0, 0);
-  gl.uniform2f(U.uRes, cw, ch); gl.uniform1f(U.uTime, time); gl.uniform1f(U.uN, N);
+  gl.uniform2f(U.uRes, cw, ch); gl.uniform1f(U.uTime, time); gl.uniform1f(U.uN, N); gl.uniform1f(U.uA0, a0());
   gl.uniform3f(U.uOrigin, ox * q, oy * q, cam.z * q); gl.uniform2f(U.uPar, (in3d ? GL3D.cam.yaw * 180 : cam.x * .8) * q, (in3d ? GL3D.cam.pitch * 180 : cam.y * .8) * q);
   gl.uniform4f(U.uSweep, ox * q, oy * q, R * cam.z * q * introE, sweepAng()); const flat = in3d || multi(); // the grid and sweep are centred on a single chart
   gl.uniform1f(U.uSweepAmt, flat ? 0 : LOOK.sweep * vw.radar);

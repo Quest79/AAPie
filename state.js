@@ -2,7 +2,7 @@
    AI Model Strengths — state, data validation, models & saved settings
    ===================================================================== */
 'use strict';
-const VERSION = '2.17.0';
+const VERSION = '2.18.0';
 const $ = id => document.getElementById(id);
 const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 const KNOWN_SHAPES = new Set([
@@ -115,10 +115,12 @@ const T = DATA_OK ? D.tests : [], NT = T.length;
 const off = new Set();
 let GR = [], ORD = [], N = 0, STEP = 0, SEC = [];
 const ANG = [], SPOKE = []; // by test index: its angle, and its place around the pie
+let spin = 0; // how far the pie has been turned by hand
+const a0 = () => spin - Math.PI / 2; // angle of the first slice
 function layout() {
   GR = DATA_OK ? D.groups.map(g => ({ name: g.name, tests: g.tests.filter(i => !off.has(T[i].name)) })).filter(g => g.tests.length) : [];
   ORD = GR.flatMap(g => g.tests); N = ORD.length; STEP = N ? TAU / N : 0;
-  ANG.length = SPOKE.length = 0; ORD.forEach((ti, j) => { ANG[ti] = -Math.PI / 2 + j * STEP; SPOKE[ti] = j; });
+  ANG.length = SPOKE.length = 0; ORD.forEach((ti, j) => { ANG[ti] = a0() + j * STEP; SPOKE[ti] = j; });
   SEC = GR.map(g => [ANG[g.tests[0]] - STEP / 2, ANG[g.tests[g.tests.length - 1]] + STEP / 2]);
 }
 layout();
@@ -207,6 +209,7 @@ const folded = new Set(st.fold || []); // maker sections closed in the model lis
 let sideOpen = st.side ?? (innerWidth > 800), cine = false, tucked = false; // tucked = model list hidden only while a right panel is open
 const is3D = () => mode3d && !!gl && (view === 'radar' || view === 'cost');
 if (DATA_OK && st.lv) for (const k in st.lv) { const m = byK[k], j = st.lv[k]; if (m && j >= 0 && j < m.lv.length) { m.li = j; m.cur = m.lv[j].s; } }
+spin = +st.spin || 0;
 (st.off || []).forEach(n => { if (T.some(t => t.name === n)) off.add(n); });
 layout();
 if (N < 3) { off.clear(); layout(); }
@@ -227,7 +230,7 @@ function syncHash() {
 }
 const save = () => {
   pies[act] = sel;
-  try { localStorage.setItem(LS, JSON.stringify({ sel: [...sel], pies: pies.map(s => [...s]), act, view, nums: showNums, scaleAll, xMode, mode3d, baseK, off: [...off], side: sideOpen || tucked, fold: [...folded],
+  try { localStorage.setItem(LS, JSON.stringify({ sel: [...sel], pies: pies.map(s => [...s]), act, view, nums: showNums, scaleAll, xMode, mode3d, baseK, off: [...off], spin, side: sideOpen || tucked, fold: [...folded],
     lv: Object.fromEntries(M.filter(m => !isDef(m)).map(m => [m.key, m.li])) })); } catch (e) { /* private mode */ }
   syncHash();
 };

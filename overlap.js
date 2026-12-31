@@ -48,7 +48,7 @@ void main(){
 const fsGlass = fx => `#version 300 es
 #define FX ${fx}
 precision highp float; precision highp sampler2D;
-uniform sampler2D uBg, uEdge, uCol; uniform int uM, uN; uniform float uT, uQ, uS, uFade; uniform vec2 uO, uRes;
+uniform sampler2D uBg, uEdge, uCol; uniform int uM, uN; uniform float uT, uQ, uS, uFade, uA0; uniform vec2 uO, uRes;
 out vec4 o;
 float gH[8]; int gN = 0; // hues of the models covering this pixel
 float gSc = 1.; vec2 gOff = vec2(0);
@@ -242,7 +242,7 @@ float toEdge(vec2 p, vec4 s){ vec2 e=s.zw-s.xy, w=p-s.xy; return length(w-e*clam
 float side(vec2 e, vec2 w){ return e.x*w.y-e.y*w.x; }
 void main(){
   vec2 p = vec2(gl_FragCoord.x, uRes.y-gl_FragCoord.y), d = p-uO;
-  int sec = int(mod(atan(d.y,d.x)+1.5707963, 6.2831853)/6.2831853*float(uN)); sec = min(sec, uN-1);
+  int sec = int(mod(atan(d.y,d.x)-uA0, 6.2831853)/6.2831853*float(uN)); sec = min(sec, uN-1);
   int count = 0; float edge = 1e9;
   for(int m=0;m<uM;m++){
     vec4 s = texelFetch(uEdge, ivec2(sec,m), 0), col = texelFetch(uCol, ivec2(0,m), 0); bool inside = false;
@@ -342,7 +342,7 @@ function drawOverlap(ms, fade, cx = 0, cy = 0) {
       g.activeTexture(g.TEXTURE2); g.bindTexture(g.TEXTURE_2D, ovl.col); g.uniform1i(U('uCol'), 2);
       g.texImage2D(g.TEXTURE_2D, 0, g.RGBA8, 1, ms.length, 0, g.RGBA, g.UNSIGNED_BYTE, new Uint8Array(ms.flatMap(m => [...m.rgb.map(Math.round), goesRound(m) ? 255 : 0])));
       const [ox, oy] = S(cx, cy);
-      g.uniform1i(U('uM'), ms.length); g.uniform1i(U('uN'), N); g.uniform2f(U('uO'), ox * q, oy * q);
+      g.uniform1i(U('uM'), ms.length); g.uniform1i(U('uN'), N); g.uniform1f(U('uA0'), a0()); g.uniform2f(U('uO'), ox * q, oy * q);
       g.uniform1f(U('uS'), Math.max(.05, R * cam.z * introE / 330)); // the glass scales and moves with the chart
     }
     g.drawArrays(g.TRIANGLES, 0, 3);

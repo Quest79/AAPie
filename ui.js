@@ -201,7 +201,7 @@ function sectionAt(x, y) {
   if (view !== 'radar' || is3D()) return null;
   for (const [ox, oy] of multi() ? pieGrid().pos : [[0, 0]]) {
     const [sx, sy] = S(ox, oy), dx = x - sx, dy = y - sy;
-    if (Math.hypot(dx, dy) <= B2 * cam.z) return ORD[(Math.round((Math.atan2(dy, dx) + Math.PI / 2) / STEP) + N * 2) % N];
+    if (Math.hypot(dx, dy) <= B2 * cam.z) return ORD[((Math.round((Math.atan2(dy, dx) - a0()) / STEP) % N) + N) % N];
   }
   return null;
 }
@@ -267,6 +267,7 @@ function hud() {
     : view === 'table' ? ['All scores', 'Click column headers to sort · Click a row to toggle']
     : is3D() ? [`${n} model${n === 1 ? '' : 's'} stacked in 3D`, 'Higher layer = higher average score · Drag to rotate']
     : [`${n} model${n === 1 ? '' : 's'} on the chart`, scaleAll || n < 2 ? `Outer ring = best score of all ${all} models` : 'Outer ring = best score among the models shown'];
+  if (view === 'radar' && !is3D()) b += ' · Drag the pie to rotate';
   if (pies.length > 1 && view === 'radar') [a, b] = is3D() ? [`Chart ${act + 1} in 3D`, 'Pick another under Editing'] : [`${pies.length} charts`, 'Drag a model onto a chart · Click a chart to edit it'];
   if (baseK && byK[baseK]) b += ` · Baseline: ${nm(byK[baseK])}`;
   $('count').textContent = a; $('ringnote').textContent = b;
@@ -422,6 +423,7 @@ function initUI() {
   addEventListener('pointerdown', e => { if (!e.target.closest('#secmenu')) closeMenu(); }, true);
   addEventListener('keydown', e => { if (e.key === 'Escape') closeMenu(); });
   stage.addEventListener('wheel', closeMenu, { passive: true });
+  let turn = null; // screen centre of the pie being rotated
   stage.addEventListener('pointerdown', e => {
     markDirty(true);
     stage.setPointerCapture(e.pointerId); ptrs.set(e.pointerId, { x: e.clientX, y: e.clientY });
@@ -430,6 +432,12 @@ function initUI() {
       cam.vx = cam.vy = 0; cam.fly = false;
       GL3D.cam.vyaw = GL3D.cam.vpitch = 0;
       stage.classList.add('drag');
+      // a left-drag that starts on a pie turns it; anywhere else (or right or Shift) pans
+      turn = null;
+      if (view === 'radar' && !is3D() && e.button === 0 && !e.shiftKey) {
+        const [ox, oy] = multi() ? pieGrid().pos[pieAt(e.clientX, e.clientY, false)] : [0, 0], c = S(ox, oy);
+        if (Math.hypot(e.clientX - c[0], e.clientY - c[1]) <= B2 * cam.z) turn = c;
+      }
     }
     if (ptrs.size === 2) { const [a, b] = [...ptrs.values()]; pinch = { d: Math.hypot(a.x - b.x, a.y - b.y), x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 }; }
   });
@@ -451,6 +459,9 @@ function initUI() {
             GL3D.cam.vyaw = lerp(GL3D.cam.vyaw, (-dx * .0075) / dt, .35);
             GL3D.cam.vpitch = lerp(GL3D.cam.vpitch, (dy * .0075) / dt, .35);
           }
+        } else if (turn) {
+          const d = Math.atan2(p.y - turn[1], p.x - turn[0]) - Math.atan2(p.y - dy - turn[1], p.x - dx - turn[0]);
+          spin = Math.atan2(Math.sin(spin + d), Math.cos(spin + d)); layout();
         } else {
           cam.tx -= dx / cam.tz; cam.ty -= dy / cam.tz; userMoved = true;
           cam.vx = lerp(cam.vx, -dx / cam.tz / dt, .35); cam.vy = lerp(cam.vy, -dy / cam.tz / dt, .35);
@@ -466,7 +477,7 @@ function initUI() {
   const endPtr = e => {
     if (!ptrs.has(e.pointerId)) return; ptrs.delete(e.pointerId);
     // hit-test at the release point first: a tap (or a click with no mouse movement before it) has no hover from earlier frames
-    if (ptrs.size === 0) { if (drag && moved <= 4 && e.type === 'pointerup' && dragBtn === 0) { mouse.x = e.clientX; mouse.y = e.clientY; mouse.in = true; resolveHover(); onClick(); } drag = false; pinch = null; stage.classList.remove('drag');
+    if (ptrs.size === 0) { if (drag && moved <= 4 && e.type === 'pointerup' && dragBtn === 0) { mouse.x = e.clientX; mouse.y = e.clientY; mouse.in = true; resolveHover(); onClick(); } if (turn) { turn = null; save(); } drag = false; pinch = null; stage.classList.remove('drag');
       if (performance.now() - lastMove > 80) { cam.vx = cam.vy = 0; GL3D.cam.vyaw = GL3D.cam.vpitch = 0; } markDirty(true); }
     if (ptrs.size === 1) pinch = null;
   };

@@ -522,7 +522,7 @@ function drawUI() {
     const [sx, sy] = S(0, 0), Rs = R * cam.z * introE, al = vw.radar * introE;
     if (Rs > 40) {
       axisLabels(sx, sy, Rs, al, view === 'radar');
-      if (Rs > 130 && (!showNums || !sel.size || Rs > 380)) { const a = -Math.PI / 2 + STEP / 2; [50, 75, 90, 100].forEach(v => { const r = Z(v) * Rs;
+      if (Rs > 130 && (!showNums || !sel.size || Rs > 380)) { const a = a0() + STEP / 2; [50, 75, 90, 100].forEach(v => { const r = Z(v) * Rs;
         say(v === 100 ? 'best' : v + '%', sx + Math.cos(a) * r + 4, sy + Math.sin(a) * r - 3, `500 ${fpx(10)} ${FONT}`, '#8a91a6', al * .9); }); }
       scoreLabels(sx, sy, Rs, ORDER.filter(m => sel.has(m.key)), al, 'r');
     }
