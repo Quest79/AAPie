@@ -752,7 +752,7 @@ async function main() {
   }
 
   // 2. Discover and add new frontier models
-  if (!opts.existingOnly) {
+  if (!opts.existingOnly || opts.add) {
     const existingKeys = new Set(data.models.map(m => m.key));
     const usedColors = data.models.map(m => m.color).filter(Boolean);
     const usedShapes = data.models.map(m => m.shape).filter(Boolean);
@@ -760,7 +760,7 @@ async function main() {
 
     const candidates = [...releases.values()]
       .filter(r => !matchedSlugs.has(r.slug))
-            .filter(r => opts.add === r.slug || (!r.deprecated && r.maxII >= opts.minII && countNonNull(r.scores) >= 5))
+            .filter(r => opts.add === r.slug || (!opts.existingOnly && !r.deprecated && r.maxII >= opts.minII && countNonNull(r.scores) >= 5))
       .sort((a, b) => b.maxII - a.maxII);
 
     for (const r of candidates) {

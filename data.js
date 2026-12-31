@@ -16,8 +16,8 @@ const _ = null; // "no published score"
 
 window.CHART_DATA = {
   title: 'Where each AI model is strongest',
-  subtitle: '41 models on 15 independent tests from Artificial Analysis and Vals AI, December 2026. Each model at its highest setting.',
-  updatedAt: '2026-12-31T23:28:36.068Z',
+  subtitle: '42 models on 15 independent tests from Artificial Analysis and Vals AI, December 2026. Each model at its highest setting.',
+  updatedAt: '2026-12-31T23:42:58.349Z',
 
   tests: [
     /* 0 */ { name: 'Tough exam questions', bench: 'HLE-Diamond', format: 'pct', scale: 'ratio',
@@ -65,7 +65,7 @@ window.CHART_DATA = {
     { name: 'Anthropic', models: ['claudesonnet56', 'claudeopus56', 'opus', 'sonnet', 'haiku', 'fable', 'opus5'] },
     { name: 'OpenAI', models: ['astra63', 'astra', 'sol', 'terra', 'luna', 'sol6', 'sol56'] },
     { name: 'Google', models: ['geminihelium', 'neon', 'argon', 'carbon', 'hydrogen'] },
-    { name: 'Meta', models: ['museember11', 'wf', 'wonder', 'ember'] },
+    { name: 'Meta', models: ['museglimmer15', 'museember11', 'wf', 'wonder', 'ember'] },
     { name: 'Moonshot (Kimi) and Alibaba', models: ['kimik32flash', 'kimi', 'qwen', 'qwenflash', 'qwen35'] },
     { name: 'Z.ai, SpaceXAI and DeepSeek', models: ['glm54', 'deepseekv41flash', 'glm', 'grok', 'deepseek'] },
     { name: 'Other labs', models: ['mistral50nano', 'grok5', 'ling33flash', 'amazonergo', 'step5', 'mistral50flash', 'subqsavant15', 'minimaxm4'] },
@@ -339,6 +339,9 @@ window.CHART_DATA = {
     { key: 'mistral50nano', name: 'Mistral 5 Nano', aaSlug: 'mistral-5-0-nano', color: '#14b8a6', shape: 'ringstar', level: 'Max', cost: 0.57, minutes: 7.4,
       scores: [24.6, 40, 19, 33.8, 28.2, 75.2, 1591, 45.6, 59.5, 36.2, 75.3, 19.7, _, 82.4, 2.9] },
 
+    { key: 'museglimmer15', name: 'Muse Glimmer 1.5', aaSlug: 'muse-glimmer-1-5', color: '#e06c1f', shape: 'dash', level: 'Xhigh', cost: 2.77, minutes: 5.9,
+      scores: [24.7, 38.5, 18.1, 34.8, 26.2, 54.7, 1545, 44.4, _, _, _, 20.9, _, 66.1, 1.5] },
+
   ],
 
   levelNames: { Off: 'Reasoning off', Xhigh: 'Extra high (Xhigh)' },
@@ -390,6 +393,7 @@ window.CHART_DATA = {
     ['Ling 3.3 Flash', 'https://artificialanalysis.ai/models/ling-3-3-flash'],
     ['Grok 5', 'https://artificialanalysis.ai/models/grok-5'],
     ['Mistral 5 Nano', 'https://artificialanalysis.ai/models/mistral-5-0-nano'],
+    ['Muse Glimmer 1.5', 'https://artificialanalysis.ai/models/muse-glimmer-1-5'],
   ],
 
   look: {
