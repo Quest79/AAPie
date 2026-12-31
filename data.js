@@ -16,8 +16,8 @@ const _ = null; // "no published score"
 
 window.CHART_DATA = {
   title: 'Where each AI model is strongest',
-  subtitle: '40 models on 15 independent tests from Artificial Analysis and Vals AI, December 2026. Each model at its highest setting.',
-  updatedAt: '2026-12-31T21:30:22.058Z',
+  subtitle: '41 models on 15 independent tests from Artificial Analysis and Vals AI, December 2026. Each model at its highest setting.',
+  updatedAt: '2026-12-31T23:28:36.068Z',
 
   tests: [
     /* 0 */ { name: 'Tough exam questions', bench: 'HLE-Diamond', format: 'pct', scale: 'ratio',
@@ -68,7 +68,7 @@ window.CHART_DATA = {
     { name: 'Meta', models: ['museember11', 'wf', 'wonder', 'ember'] },
     { name: 'Moonshot (Kimi) and Alibaba', models: ['kimik32flash', 'kimi', 'qwen', 'qwenflash', 'qwen35'] },
     { name: 'Z.ai, SpaceXAI and DeepSeek', models: ['glm54', 'deepseekv41flash', 'glm', 'grok', 'deepseek'] },
-    { name: 'Other labs', models: ['grok5', 'ling33flash', 'amazonergo', 'step5', 'mistral50flash', 'subqsavant15', 'minimaxm4'] },
+    { name: 'Other labs', models: ['mistral50nano', 'grok5', 'ling33flash', 'amazonergo', 'step5', 'mistral50flash', 'subqsavant15', 'minimaxm4'] },
   ],
 
   presets: [
@@ -336,6 +336,9 @@ window.CHART_DATA = {
         Medium: [55.2, _, 72.9, 63.6, 45.2, 80, 1726, 47.8, _, _, _, 54.8, _, 85.1, 18.7],
         High:   [59.4, _, 75.7, 68.2, 47.8, 85.5, 1790, 47.8, _, _, _, 54.3, _, 89.5, 22.4] } },
 
+    { key: 'mistral50nano', name: 'Mistral 5 Nano', aaSlug: 'mistral-5-0-nano', color: '#14b8a6', shape: 'ringstar', level: 'Max', cost: 0.57, minutes: 7.4,
+      scores: [24.6, 40, 19, 33.8, 28.2, 75.2, 1591, 45.6, 59.5, 36.2, 75.3, 19.7, _, 82.4, 2.9] },
+
   ],
 
   levelNames: { Off: 'Reasoning off', Xhigh: 'Extra high (Xhigh)' },
@@ -386,6 +389,7 @@ window.CHART_DATA = {
     ['Amazon Ergo', 'https://artificialanalysis.ai/models/amazon-ergo'],
     ['Ling 3.3 Flash', 'https://artificialanalysis.ai/models/ling-3-3-flash'],
     ['Grok 5', 'https://artificialanalysis.ai/models/grok-5'],
+    ['Mistral 5 Nano', 'https://artificialanalysis.ai/models/mistral-5-0-nano'],
   ],
 
   look: {

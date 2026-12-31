@@ -93,6 +93,7 @@ function parseArgs(argv) {
   for (const a of argv) {
     if (a === '--auto') opts.auto = true;
     else if (a === '--dry-run') opts.dryRun = true;
+    else if (a.startsWith('--add=')) opts.add = a.slice(6); // add this AA slug even below the cutoffs
     else if (a === '--existing-only') opts.existingOnly = true;
     else if (a === '--quiet') opts.quiet = true;
     else if (a === '--json') opts.json = opts.quiet = true; // one JSON result line, for server.js
@@ -759,9 +760,7 @@ async function main() {
 
     const candidates = [...releases.values()]
       .filter(r => !matchedSlugs.has(r.slug))
-      .filter(r => !r.deprecated)
-      .filter(r => r.maxII >= opts.minII)
-      .filter(r => countNonNull(r.scores) >= 5)
+            .filter(r => opts.add === r.slug || (!r.deprecated && r.maxII >= opts.minII && countNonNull(r.scores) >= 5))
       .sort((a, b) => b.maxII - a.maxII);
 
     for (const r of candidates) {
